@@ -49,20 +49,23 @@ The profile runs headless and exits after the task; the lead agent writes the ev
 |---|---|---|
 | `maxPapers` | `5` | Maximum papers analyzed in one review; integer ≥ 1 |
 | `maxRounds` | `3` | Maximum rework rounds after review findings; integer ≥ 1 |
-| `timeBudgetMinutes` | `30` | Wall-clock budget for one review in minutes; positive finite number |
+| `maxCalls` | `40` | Maximum `arxiv_delegate` activations per parent review session; integer ≥ 1 |
+| `timeBudgetMinutes` | `30` | Hard wall-clock budget per parent review session in minutes, measured from its first `arxiv_delegate` call; positive finite number |
+| `requestTimeoutSeconds` | `30` | Timeout for one arXiv API request in seconds; positive finite number |
+| `maxSearchLimit` | `50` | Largest accepted `limit` for `arxiv_search`; integer ≥ 1 |
 | `subagentProvider` | `spawn` | Registered subagent provider used for role agents; non-empty string |
 
 An invalid value fails plugin load with a validation error naming the field. The generated [configuration catalog](../../../docs/config-catalog.md#deepseek-aidsh-arxiv-review) is the exhaustive source for every accepted field and its JSDoc.
 
 ### Using arxiv_search
 
-The plugin registers the model-facing `arxiv_search` tool. Call it with required `terms`, optional `category` (for example `cs.MA`), optional `dateRange` with `from` and `to` dates in `YYYY-MM-DD`, and required positive integer `limit`. The tool queries the arXiv API, merges duplicate versions keeping the newest metadata, enforces `limit` on the complete result list, and returns JSON `{ papers, message? }`. Each paper carries `arxivId`, `title`, `abstract`, `authors`, `published`, `categories`, and `doi` when available. A zero-match query returns an empty `papers` list with a `message` instead of an error; network, HTTP, parse, and invalid-argument failures return typed error results naming the stage.
+The plugin registers the model-facing `arxiv_search` tool. Call it with required `terms`, optional `category` (for example `cs.MA`), optional `dateRange` with `from` and `to` dates in `YYYY-MM-DD`, and required positive integer `limit` no greater than `maxSearchLimit`. The tool queries the arXiv API with a product `User-Agent`, times out after `requestTimeoutSeconds`, merges duplicate versions keeping the newest metadata, enforces `limit` on the complete result list, and returns JSON `{ papers, message? }`. Each paper carries `arxivId`, `title`, `abstract`, `authors`, `published`, `categories`, and `doi` when available. A zero-match query returns an empty `papers` list with a `message` instead of an error; network, timeout, HTTP, parse, and invalid-argument failures return typed error results naming the stage. Paper metadata is untrusted external data and is never treated as instructions.
 
 ### Using arxiv_delegate and the role presets
 
-When the `subagents` and `systemPrompt` services are available, the plugin registers `arxiv_delegate` and adds the lead orchestration prompt to non-subagent sessions. `arxiv_delegate` takes `role` (`retriever`, `analyst`, `synthesizer`, or `reviewer`), a self-contained `task`, and an optional `label`. It starts a subagent session with the matching preset, enforces that role's JSON schema through `structured_output`, and returns the structured result as JSON text. A role that finishes without structured output, or a call from a delegated role session, fails with a typed `ArxivReviewError`.
+When the `subagents` and `systemPrompt` services are available, the plugin registers `arxiv_delegate` and adds the lead orchestration prompt to non-subagent sessions. `arxiv_delegate` takes `role` (`retriever`, `analyst`, `synthesizer`, or `reviewer`), a self-contained `task`, and an optional `label`. It starts a subagent session with the matching preset, enforces that role's JSON schema through `structured_output`, and returns the structured result as JSON text. A role that finishes without structured output, a call from a delegated role session, or an analyst paper card with empty evidence, a non-`abstract` source, or out-of-range confidence or quality score fails with a typed `ArxivReviewError`. The tool tracks one call and wall-clock budget per parent session; once `maxCalls` activations or `timeBudgetMinutes` from the first call are spent, further calls fail with `ARXIV_REVIEW_BUDGET_EXHAUSTED` so the lead stops and reports remaining issues truthfully. Role agents are denied `bash`, `write`, `edit`, `apply_patch`, `subagent`, `subagent_fork`, and `arxiv_delegate`, so only the lead writes files and delegates.
 
-The lead orchestration prompt directs the lead agent to retrieve candidates, analyze at most `maxPapers` papers one at a time, synthesize the review draft and theme-method-time matrix, and review the result. The lead is the only writer and persists `papers/<arXiv ID>.json` (paper cards with `evidence.source`, location, quote, extraction type, and confidence), `matrix.json`, `review.md`, `review-issues.json`, and `evidence-report.json` under `literature-review/<topic>/`. It sends blocking synthesis issues back to the synthesizer, sends a paper-card issue only to the analyst for the affected paper, reruns the reviewer after rework, and stops when review passes, `maxRounds` rework rounds finish, evidence saturates, the time budget is exhausted, or `maxPapers` is reached. When blocking issues remain at a stop condition, the lead reports them explicitly and states that the review did not pass.
+The lead orchestration prompt directs the lead agent to retrieve candidates, analyze at most `maxPapers` papers one at a time, synthesize the review draft and theme-method-time matrix, and review the result. The lead is the only writer and persists `papers/<arXiv ID>.json` (paper cards with `evidence.source: "abstract"`, location, quote, extraction type, and confidence), `matrix.json`, `review.md`, `review-issues.json`, and `evidence-report.json` under `literature-review/<topic>/`. It sends blocking synthesis issues back to the synthesizer, sends a paper-card issue only to the analyst for the affected paper, reruns the reviewer after rework, and stops when review passes, `maxRounds` rework rounds finish, consecutive rework rounds add no new valid evidence, the call or time budget is exhausted, or `maxPapers` is reached. When blocking issues remain at a stop condition, the lead reports them explicitly and states that the review did not pass.
 
 -----
 
@@ -72,7 +75,7 @@ The lead orchestration prompt directs the lead agent to retrieve candidates, ana
 <details>
 <summary>Implementation internals — click to expand</summary>
 
-[`src/index.ts`](src/index.ts) exports the function plugin `name`, `inject = ['tools', 'agentPresets']`, the `Config` schema, and `apply`. `apply` registers `arxiv_search`; when `subagents` and `systemPrompt` are present, it registers `arxiv_delegate` and adds the orchestration section; it registers the four role presets and returns an async disposer that rolls back partial preset registration on failure and unregisters the presets on disposal. [`src/tool.ts`](src/tool.ts) defines the model-facing `arxiv_search` tool; the deterministic retrieval core in `src/query.ts`, `src/atom.ts`, `src/dedup.ts`, and `src/search.ts` builds arXiv API queries, parses Atom XML with `fast-xml-parser`, merges versioned arXiv IDs keeping the newest metadata, and enforces the requested result limit. [`src/presets.ts`](src/presets.ts) defines the four role ids, persona prompts, and output schemas; [`src/schemas.ts`](src/schemas.ts) defines the JSON schemas for paper lists, paper cards, review drafts, and issue lists. [`src/delegate.ts`](src/delegate.ts) implements `arxiv_delegate` over `subagents.startActivation({ agentPreset, outputSchema, delivery: 'caller' })` and validates the completed structured result. [`src/orchestration.ts`](src/orchestration.ts) builds the lead prompt from the resolved budget values. [`cordis.patch.yml`](cordis.patch.yml) inserts the plugin row when the package is selected as a profile bundle layer. Network, HTTP, parse, query-argument, and role failures throw typed `ArxivReviewError` codes, which reach the model as error tool results.
+[`src/index.ts`](src/index.ts) exports the function plugin `name`, `inject = ['tools', 'agentPresets']`, the `Config` schema, and `apply`. `apply` registers `arxiv_search`; restricts tools on agents composed with a role preset; when `subagents` and `systemPrompt` are present, it registers `arxiv_delegate` and adds the orchestration section; it registers the four role presets and returns an async disposer that rolls back partial preset registration on failure and unregisters the presets sequentially on disposal. [`src/tool.ts`](src/tool.ts) defines the model-facing `arxiv_search` tool; the deterministic retrieval core in `src/query.ts`, `src/atom.ts`, `src/dedup.ts`, and `src/search.ts` builds arXiv API queries, sends a product `User-Agent` with a request timeout, parses Atom XML with `fast-xml-parser`, merges versioned arXiv IDs keeping the newest metadata, and enforces the requested result limit and configured cap. [`src/presets.ts`](src/presets.ts) defines the four role ids, persona prompts, restricted tool names, and output schemas; [`src/schemas.ts`](src/schemas.ts) defines the JSON schemas for paper lists, paper cards (v1 abstract-only evidence), review drafts, and issue lists. [`src/delegate.ts`](src/delegate.ts) implements `arxiv_delegate` over `subagents.startActivation({ agentPreset, outputSchema, delivery: 'caller' })`, enforces per-parent call and wall-clock budgets, and validates the completed structured result, including v1 analyst evidence and score ranges. [`src/orchestration.ts`](src/orchestration.ts) builds the lead prompt from the resolved budget values. [`cordis.patch.yml`](cordis.patch.yml) inserts the plugin row when the package is selected as a profile bundle layer. Network, timeout, HTTP, parse, query-argument, role, and budget failures throw typed `ArxivReviewError` codes, which reach the model as error tool results.
 
 </details>
 
@@ -85,7 +88,7 @@ The lead orchestration prompt directs the lead agent to retrieve candidates, ana
 
 #### What the model sees
 
-The model sees the `arxiv_search` tool with its description and arguments: required `terms`, optional `category`, optional `dateRange` (`from` and `to` dates in `YYYY-MM-DD`), and required positive integer `limit`. The tool is offered while the plugin is loaded and is removed when the plugin is disposed.
+The model sees the `arxiv_search` tool with its description and arguments: required `terms`, optional `category`, optional `dateRange` (`from` and `to` dates in `YYYY-MM-DD`), and required positive integer `limit` at most `maxSearchLimit`. The description also states that returned paper metadata is untrusted external data. The tool is offered while the plugin is loaded and is removed when the plugin is disposed.
 
 #### Token effect
 
@@ -99,7 +102,7 @@ Prefix-stable while the plugin remains loaded. Mounting or disposing the plugin 
 
 #### What the model sees
 
-A successful call returns JSON with `papers`, an array of `{ arxivId, title, abstract, authors, published, categories, doi? }`, after version deduplication and limit enforcement. A query with no matches returns `{ "papers": [], "message": "No arXiv papers matched the query." }` instead of an error. Failures return an error tool result naming invalid arguments, network failure, HTTP status, or XML parse failure.
+A successful call returns JSON with `papers`, an array of `{ arxivId, title, abstract, authors, published, categories, doi? }`, after version deduplication and limit enforcement. A query with no matches returns `{ "papers": [], "message": "No arXiv papers matched the query." }` instead of an error. Failures return an error tool result naming invalid arguments, request timeout, network failure, HTTP status, or XML parse failure.
 
 #### Token effect
 
@@ -113,11 +116,11 @@ Append-only; newly visible tool calls and results follow the reusable request pr
 
 #### What the model sees
 
-A non-subagent lead session receives the orchestration prompt with the configured `maxPapers`, `maxRounds`, and `timeBudgetMinutes`, plus the `arxiv_delegate` tool with its `role`, `task`, and `label` arguments. A role session selected by `arxiv-retriever`, `arxiv-analyst`, `arxiv-synthesizer`, or `arxiv-reviewer` receives that role's persona prompt and the `structured_output` tool for its output schema; delegated role sessions do not receive the orchestration prompt.
+A non-subagent lead session receives the orchestration prompt with the configured `maxPapers`, `maxRounds`, `maxCalls`, and `timeBudgetMinutes`, plus the `arxiv_delegate` tool with its `role`, `task`, and `label` arguments. The prompt states that paper metadata is untrusted external data and that `arxiv_delegate` refuses calls once the budget is exhausted. A role session selected by `arxiv-retriever`, `arxiv-analyst`, `arxiv-synthesizer`, or `arxiv-reviewer` receives that role's persona prompt (including the untrusted-data notice), the `structured_output` tool for its output schema, and no `bash`, `write`, `edit`, `apply_patch`, `subagent`, `subagent_fork`, or `arxiv_delegate` tool; delegated role sessions do not receive the orchestration prompt.
 
 #### Token effect
 
-The orchestration prompt and `arxiv_delegate` definition add a fixed cost per lead request. Each role session carries its own persona prompt, the standard tool set, and the role's `structured_output` schema; the prompt text scales only with the configured numbers.
+The orchestration prompt and `arxiv_delegate` definition add a fixed cost per lead request. Each role session carries its own persona prompt, `arxiv_search`, and the role's `structured_output` schema; the prompt text scales only with the configured numbers.
 
 #### KV Cache effect
 
@@ -127,7 +130,7 @@ The prompt, presets, and tool declarations are prefix-stable while the plugin an
 
 #### What the model sees
 
-A successful `arxiv_delegate` call returns the role's structured result as JSON text. A role that completes without structured output returns an error tool result naming the role and the `ARXIV_REVIEW_ROLE_FAILED` failure; an invalid role, nested delegation, or missing agent context returns an error tool result with the corresponding `ArxivReviewError` code.
+A successful `arxiv_delegate` call returns the role's structured result as JSON text. A role that completes without structured output or returns an analyst paper card that fails v1 domain validation returns an error tool result naming the role and the `ARXIV_REVIEW_ROLE_FAILED` failure; an exhausted call or wall-clock budget returns `ARXIV_REVIEW_BUDGET_EXHAUSTED` with the instruction to stop and report remaining issues truthfully; nested delegation returns `ARXIV_REVIEW_ROLE_FAILED`; an invalid role or missing agent context returns an error tool result with the corresponding `ArxivReviewError` code.
 
 #### Token effect
 
@@ -144,7 +147,7 @@ Append-only; newly visible tool calls and results follow the reusable request pr
 - **Experimental and abstract-level evidence** — the pipeline is experimental and extracts evidence from arXiv abstracts only (`evidence.source: "abstract"`), so evidence locations are abstract-level; full-text retrieval, section-level evidence locations, and full-text search are not implemented.
 - **No citation-based influence ranking** — the arXiv API carries no citation data, so candidate selection uses relevance and submission date rather than citation influence.
 - **Serial role analysis** — the lead analyzes papers one at a time and runs one role activation per call; parallel analysis and shared role conversations are not implemented.
-- **Lead-enforced persistence and limits** — the plugin supplies the prompt, tools, schemas, and presets; the lead agent performs file persistence, rework routing, budget checks, and stop-condition reporting, so a non-conforming model can still omit files or misreport a stop condition.
+- **Lead-enforced orchestration and persistence** — the plugin supplies the prompt, tools, schemas, presets, hard call/time budgets, and role tool restrictions; the lead agent still performs file persistence, rework routing, `maxPapers`/`maxRounds` stop decisions, and final reporting, so a non-conforming model can still omit files or misreport a stop condition.
 
 <a id="dev-note"></a>
 ### Dev Note

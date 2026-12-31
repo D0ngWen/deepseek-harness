@@ -1013,7 +1013,6 @@ function verifyWorktreeCommit(cwd: string): void {
 
 /** Require the recorded arxiv literature-review pipeline behavior and persisted evidence files. */
 async function verifyArxivReview(scenarioName: string, logs: readonly SessionLog[], cwd: string): Promise<void> {
-  if (scenarioName === 'arxiv-review-presets') return
   const events = parseSessionLog(logs[0]!.content)
   const calls = events.flatMap(event => event.type === 'tool/call' ? [event.data] : [])
   const delegates = calls.flatMap(call => call.name === 'arxiv_delegate'
@@ -1027,6 +1026,12 @@ async function verifyArxivReview(scenarioName: string, logs: readonly SessionLog
     .flatMap(event => event.type === 'tool/call' ? [event.data.name] : []))
 
   switch (scenarioName) {
+    case 'arxiv-review-presets': {
+      expect(roles).toEqual(['retriever', 'analyst', 'synthesizer', 'reviewer'])
+      expect(childPresets).toEqual(['arxiv-retriever', 'arxiv-analyst', 'arxiv-synthesizer', 'arxiv-reviewer'])
+      expect(finalText).toContain('ALL_ROLES_DONE')
+      return
+    }
     case 'arxiv-review-pipeline': {
       expect(roles).toEqual(['retriever', 'analyst', 'synthesizer', 'reviewer'])
       expect(childPresets).toEqual(['arxiv-retriever', 'arxiv-analyst', 'arxiv-synthesizer', 'arxiv-reviewer'])
@@ -1117,7 +1122,8 @@ async function verifyArxivReview(scenarioName: string, logs: readonly SessionLog
       expect(existsSync(join(cwd, 'literature-review/multi-agent-orchestration/review.md'))).toBe(false)
       return
     }
-    default: return
+    default:
+      throw new Error(`unknown arXiv review snapshot scenario "${scenarioName}"`)
   }
 }
 

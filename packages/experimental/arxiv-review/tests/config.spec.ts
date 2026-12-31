@@ -19,6 +19,20 @@ const invalidValues: [keyof Config, number][] = [
   ['timeBudgetMinutes', -1],
   ['timeBudgetMinutes', Number.NaN],
   ['timeBudgetMinutes', Number.POSITIVE_INFINITY],
+  ['maxCalls', -1],
+  ['maxCalls', 0],
+  ['maxCalls', 1.5],
+  ['maxCalls', Number.NaN],
+  ['maxCalls', Number.POSITIVE_INFINITY],
+  ['requestTimeoutSeconds', 0],
+  ['requestTimeoutSeconds', -1],
+  ['requestTimeoutSeconds', Number.NaN],
+  ['requestTimeoutSeconds', Number.POSITIVE_INFINITY],
+  ['maxSearchLimit', -1],
+  ['maxSearchLimit', 0],
+  ['maxSearchLimit', 1.5],
+  ['maxSearchLimit', Number.NaN],
+  ['maxSearchLimit', Number.POSITIVE_INFINITY],
 ]
 
 class StubAgentPresets extends Service {
@@ -41,10 +55,25 @@ async function contextWithTools(): Promise<Context> {
 
 describe('arxiv-review configuration', () => {
   it('applies defaults and keeps them for fields the config does not set', async () => {
-    expect(plugin.Config({})).toEqual({ maxPapers: 5, maxRounds: 3, timeBudgetMinutes: 30, subagentProvider: 'spawn' })
-    expect(plugin.Config({ maxPapers: 20 })).toEqual({ maxPapers: 20, maxRounds: 3, timeBudgetMinutes: 30, subagentProvider: 'spawn' })
-    expect(plugin.Config({ timeBudgetMinutes: 0.5 })).toEqual({ maxPapers: 5, maxRounds: 3, timeBudgetMinutes: 0.5, subagentProvider: 'spawn' })
-    expect(plugin.Config({ subagentProvider: 'custom' })).toEqual({ maxPapers: 5, maxRounds: 3, timeBudgetMinutes: 30, subagentProvider: 'custom' })
+    const defaults = {
+      maxPapers: 5,
+      maxRounds: 3,
+      maxCalls: 40,
+      timeBudgetMinutes: 30,
+      requestTimeoutSeconds: 30,
+      maxSearchLimit: 50,
+      subagentProvider: 'spawn',
+    }
+    expect(plugin.Config({})).toEqual(defaults)
+    expect(plugin.Config({ maxPapers: 20 })).toEqual({ ...defaults, maxPapers: 20 })
+    expect(plugin.Config({ maxCalls: 12, maxSearchLimit: 20, requestTimeoutSeconds: 5 })).toEqual({
+      ...defaults,
+      maxCalls: 12,
+      maxSearchLimit: 20,
+      requestTimeoutSeconds: 5,
+    })
+    expect(plugin.Config({ timeBudgetMinutes: 0.5 })).toEqual({ ...defaults, timeBudgetMinutes: 0.5 })
+    expect(plugin.Config({ subagentProvider: 'custom' })).toEqual({ ...defaults, subagentProvider: 'custom' })
 
     const ctx = await contextWithTools()
     await expect(ctx.plugin(plugin, { maxPapers: 20 })).resolves.toBeDefined()

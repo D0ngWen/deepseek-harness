@@ -18,17 +18,17 @@
   en: 3f234aec9986ed76
   zh: 4edad98bd9ffb518
 /deepseek-ai-dsh-arxiv-review/use-this-package/configuration:
-  en: acd0cb758994c17c
-  zh: a8234fe807e3667f
+  en: 0bb8da3cb928c3b2
+  zh: 934b16b2aeea5e9b
 /deepseek-ai-dsh-arxiv-review/use-this-package/using-arxiv-search:
-  en: 3daedb4bf8c15428
-  zh: 1beeb091b2e09350
+  en: 44252f6653083c0d
+  zh: bfdd29bfdc9c0ac7
 /deepseek-ai-dsh-arxiv-review/use-this-package/using-arxiv-delegate-and-the-role-presets:
-  en: 9f9c4e340b033239
-  zh: f65b6a76eff068df
+  en: d7f6d9f5818156f6
+  zh: 25e2b38ab9f4f7f5
 /deepseek-ai-dsh-arxiv-review/understand-the-implementation:
-  en: 45b4f61350cc9b27
-  zh: 41be9aa3e2ec2db0
+  en: 06014ed991bfd953
+  zh: e763276c2577c356
 /deepseek-ai-dsh-arxiv-review/model-experience:
   en: 215e7ba838619b7b
   zh: a311da3843709f90
@@ -36,8 +36,8 @@
   en: 8b81aa8015e46f33
   zh: 153898a7e02db918
 /deepseek-ai-dsh-arxiv-review/model-experience/arxiv-search-tool/what-the-model-sees:
-  en: d08e5283d14a5758
-  zh: b2e74116dbcfbeed
+  en: a28ebd8adf51a565
+  zh: 2b498ddbc8dc0554
 /deepseek-ai-dsh-arxiv-review/model-experience/arxiv-search-tool/token-effect:
   en: 1cb025efab3181e9
   zh: c740bf11b6bc059f
@@ -48,8 +48,8 @@
   en: 359575da2aa5601e
   zh: 3af83f3fbd825c6a
 /deepseek-ai-dsh-arxiv-review/model-experience/search-result/what-the-model-sees:
-  en: 9eb7a77efcefacc4
-  zh: a3725dec8244f814
+  en: 3e58a897be79e111
+  zh: 2acebbd91bf4ec75
 /deepseek-ai-dsh-arxiv-review/model-experience/search-result/token-effect:
   en: aa51e7ed6c0cc66d
   zh: 957df2c977594ded
@@ -60,11 +60,11 @@
   en: f9cc4732491785ba
   zh: 786a55d67c70fa6c
 /deepseek-ai-dsh-arxiv-review/model-experience/lead-orchestration-prompt-and-role-presets/what-the-model-sees:
-  en: 9131e2c8ab23c919
-  zh: b53f70e85daa9c6d
+  en: cc6f478e8aaed260
+  zh: cc45fbdd42941368
 /deepseek-ai-dsh-arxiv-review/model-experience/lead-orchestration-prompt-and-role-presets/token-effect:
-  en: c4b3b638ff85d4a0
-  zh: 76b8da7dc3a54d64
+  en: 8ec701a0298daafd
+  zh: 4a8c0cfaacee7692
 /deepseek-ai-dsh-arxiv-review/model-experience/lead-orchestration-prompt-and-role-presets/kv-cache-effect:
   en: 3a742884654c185f
   zh: 524f714666fe9aad
@@ -72,8 +72,8 @@
   en: ca148cf881a6d99e
   zh: 514e81a21c1723d4
 /deepseek-ai-dsh-arxiv-review/model-experience/delegated-role-result/what-the-model-sees:
-  en: 3d3efc92b90defe4
-  zh: 19c36d5e26d690f5
+  en: b8e44dff3e5e9324
+  zh: 77a4d38bc3917864
 /deepseek-ai-dsh-arxiv-review/model-experience/delegated-role-result/token-effect:
   en: 4330a5326a8b0b6c
   zh: 512a4d02d5ec824e
@@ -81,8 +81,8 @@
   en: ae7a5e9c2643948b
   zh: 510f38307d83a70a
 /deepseek-ai-dsh-arxiv-review/known-limitations-and-deferred-work:
-  en: 1d63017edc2be2a0
-  zh: 373184e50fa908f2
+  en: 7bcb897f951e7b15
+  zh: c646d629646664ce
 /deepseek-ai-dsh-arxiv-review/known-limitations-and-deferred-work/dev-note:
   en: e67f633dc6fe7773
   zh: e88aeb617ffb74ea

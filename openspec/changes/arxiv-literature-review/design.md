@@ -71,6 +71,8 @@ literature-review/<主题>/
 
 写者约定：各阶段子代理保持纯返回（outputSchema），lead agent 是唯一落盘者，编排提示词要求「论文卡落盘后方可进入下一阶段」。完整性由审校兜底：论文数与文件数不符记为阻断问题。备选否决：纯会话内交接（上下文压力大、审计不便）；storage 服务（个人使用过度设计）。
 
+**执行分工（Accepted deviations / enforcement split）：** 时间预算（`timeBudgetMinutes`）与调用预算（`maxCalls`）在 `arxiv_delegate` 中硬强制执行：预算耗尽后工具以 `ARXIV_REVIEW_BUDGET_EXHAUSTED` 拒绝新的角色激活，并要求负责人停止并如实报告遗留问题。`maxPapers` 与 `maxRounds` 属内容级编排决策，保留在编排提示词层由负责人执行；角色代理同时禁用写文件、shell 与其他委托工具，以代码兜底单写者纪律。
+
 ### D4 交付：单插件包 + profile 层
 
 包名 `@deepseek-ai/dsh-arxiv-review`，目录 `packages/experimental/arxiv-review/`，登记 `EXPERIMENTAL_PACKAGE_NAME_EXCEPTIONS`。安装即建层：`dsh plugin --profile literature-review add ./packages/experimental/arxiv-review`。四个角色预设以包内 preset 声明随插件分发（实现时对照 `packages/preset` 现行机制核验注册形态；若插件不能动态注册 preset，则预设声明移入 profile 层，包内只留工具与 Config——不影响本 spec 的外部行为）。编排提示词与论文卡/问题清单的 JSON schema 全部随包分发。

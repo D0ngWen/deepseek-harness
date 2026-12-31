@@ -115,10 +115,14 @@ describe('paper card schema', () => {
     expect(violationsOf(PAPER_CARD_SCHEMA, card)).toEqual(['missing required property "value.evidence[0].source"'])
   })
 
-  it('rejects an evidence source outside the reserved enum', () => {
-    const card = { ...validPaperCard, evidence: [{ ...validEvidence, source: 'pdf' }] }
-    expect(violationsOf(PAPER_CARD_SCHEMA, card)).toEqual([
-      '"value.evidence[0].source" must be one of ["abstract","fulltext"]',
+  it('accepts only abstract evidence in v1', () => {
+    const pdf = { ...validPaperCard, evidence: [{ ...validEvidence, source: 'pdf' }] }
+    expect(violationsOf(PAPER_CARD_SCHEMA, pdf)).toEqual([
+      '"value.evidence[0].source" must be one of ["abstract"]',
+    ])
+    const fulltext = { ...validPaperCard, evidence: [{ ...validEvidence, source: 'fulltext' }] }
+    expect(violationsOf(PAPER_CARD_SCHEMA, fulltext)).toEqual([
+      '"value.evidence[0].source" must be one of ["abstract"]',
     ])
   })
 })

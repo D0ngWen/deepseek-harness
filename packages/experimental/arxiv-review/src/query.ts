@@ -45,7 +45,8 @@ function buildDateClause(dateRange: ArxivDateRange): string {
   if (from === undefined && to === undefined) {
     throw invalidArgument('dateRange must set from, to, or both')
   }
-  const start = from === undefined ? '000001010000' : `${toArxivDateBound(from, 'from')}0000`
+  // arXiv launched in 1991; an open lower bound starts at the archive's earliest year.
+  const start = from === undefined ? '199101010000' : `${toArxivDateBound(from, 'from')}0000`
   const end = to === undefined ? '999912312359' : `${toArxivDateBound(to, 'to')}2359`
   if (start > end) {
     throw invalidArgument(`dateRange from ${String(from)} must not be after to ${String(to)}`)

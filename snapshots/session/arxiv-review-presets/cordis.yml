@@ -1,12 +1,3 @@
 - insert:
     - id: arxiv-review
       name: '@deepseek-ai/dsh-arxiv-review'
-
-- id: tool-subagent
-  name: '@deepseek-ai/dsh-tool-subagent'
-  inject: [agentPresets]
-  config:
-    provider: spawn
-    toolName: subagent
-    maxDepth: 1
-    allowedAgentPresets: [arxiv-retriever, arxiv-analyst, arxiv-synthesizer, arxiv-reviewer]

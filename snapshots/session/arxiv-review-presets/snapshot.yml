@@ -7,3 +7,4 @@ header:
   class: arxiv-review-presets
   pin: true
   childSystemPrompts: [1, 2, 3, 4]
+  childToolSchemas: [1, 2, 3, 4]

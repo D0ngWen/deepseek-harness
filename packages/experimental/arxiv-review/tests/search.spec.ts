@@ -262,6 +262,8 @@ describe('searchArxiv', () => {
   const httpCases: [string, ResponseInit, RegExp][] = [
     ['with status text', { status: 502, statusText: 'Bad Gateway' }, /HTTP 502 Bad Gateway/],
     ['without status text', { status: 500 }, /HTTP 500/],
+    ['rate limited', { status: 429, statusText: 'Too Many Requests' }, /HTTP 429 Too Many Requests; the service is rate limited or temporarily unavailable; wait and retry later/],
+    ['temporarily unavailable', { status: 503 }, /HTTP 503; the service is rate limited or temporarily unavailable; wait and retry later/],
   ]
 
   it.each(httpCases)('HTTP failure %s: fails with a typed HTTP error naming the status', async (_label, init, pattern) => {
@@ -298,6 +300,72 @@ describe('searchArxiv', () => {
 
     expect(receivedSignal).toBe(controller.signal)
   })
+
+  it('sends a descriptive product User-Agent header', async () => {
+    let receivedHeaders: HeadersInit | undefined
+    const fetchMock: FetchLike = async (_url, init) => {
+      receivedHeaders = init?.headers
+      return new Response(fixture('zero-matches.xml'), { status: 200 })
+    }
+
+    await searchArxiv({ terms: 'agents', limit: 1 }, { fetch: fetchMock })
+
+    expect(receivedHeaders).toMatchObject({ 'user-agent': 'deepseek-harness/0.0.1 (+https://github.com/deepseek-ai)' })
+  })
+
+  it('rejects a limit above the configured maximum before any request', async () => {
+    const fetchMock = vi.fn<FetchLike>()
+    const failure = await captureFailure(searchArxiv(
+      { terms: 'agents', limit: 51 },
+      { fetch: fetchMock, maxLimit: 50 },
+    ))
+
+    expect(failure.code).toBe('ARXIV_REVIEW_INVALID_ARGUMENT')
+    expect(failure.message).toContain('limit must be at most 50')
+    expect(fetchMock).not.toHaveBeenCalled()
+  })
+
+  it('maps a request timeout to a retryable network failure', async () => {
+    vi.useFakeTimers()
+    try {
+      const fetchMock: FetchLike = async (_url, init) => new Promise((_resolve, reject) => {
+        init?.signal?.addEventListener('abort', () => {
+          const reason: unknown = init.signal?.reason
+          reject(reason instanceof Error ? reason : new Error('aborted'))
+        })
+      })
+      const pending = searchArxiv(
+        { terms: 'agents', limit: 1 },
+        { fetch: fetchMock, timeoutMs: 5000 },
+      ).then(() => undefined, (reason: unknown) => reason)
+
+      await vi.advanceTimersByTimeAsync(5000)
+      const error = await pending
+
+      expect(error).toBeInstanceOf(ArxivReviewError)
+      expect((error as ArxivReviewError).code).toBe('ARXIV_REVIEW_NETWORK_FAILED')
+      expect((error as Error).message).toContain('timed out after 5 seconds')
+      expect((error as Error).message).toMatch(/retry/i)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('propagates caller cancellation even when a timeout is configured', async () => {
+    const abortError = Object.assign(new Error('The operation was aborted.'), { name: 'AbortError' })
+    const controller = new AbortController()
+    const fetchMock: FetchLike = async () => {
+      controller.abort(abortError)
+      throw abortError
+    }
+
+    const error = await searchArxiv(
+      { terms: 'agents', limit: 1 },
+      { fetch: fetchMock, signal: controller.signal, timeoutMs: 5000 },
+    ).then(() => undefined, (reason: unknown) => reason)
+
+    expect(error).toBe(abortError)
+  })
 })
 
 describe('buildArxivQueryUrl', () => {
@@ -323,7 +391,14 @@ describe('buildArxivQueryUrl', () => {
     )
     const toOnly = buildArxivQueryUrl({ terms: 'agents', dateRange: { to: '2024-12-31' }, limit: 2 })
     expect(toOnly.searchParams.get('search_query')).toBe(
-      'all:"agents" AND submittedDate:[000001010000 TO 202412312359]',
+      'all:"agents" AND submittedDate:[199101010000 TO 202412312359]',
+    )
+  })
+
+  it('uses the 1991 archive start for a to-only date range', () => {
+    const url = buildArxivQueryUrl({ terms: 'agents', dateRange: { to: '2024-12-31' }, limit: 2 })
+    expect(url.searchParams.get('search_query')).toBe(
+      'all:"agents" AND submittedDate:[199101010000 TO 202412312359]',
     )
   })
 

@@ -49,16 +49,20 @@ export interface ArxivSearchResult {
 /** Fetch-compatible function used to request the arXiv API. */
 export type FetchLike = (url: string, init?: RequestInit) => Promise<Response>
 
-/** Dependencies and cancellation controls for one search. */
+/** Dependencies, limits, and cancellation controls for one search. */
 export interface SearchArxivOptions {
   /** Fetch implementation; defaults to the runtime's global `fetch`. */
   fetch?: FetchLike
-  /** Cancels the in-flight request; abort failures propagate unchanged. */
+  /** Cancels the in-flight request; caller abort failures propagate unchanged. */
   signal?: AbortSignal
+  /** Deadline for the API request in milliseconds; omitted means no deadline. */
+  timeoutMs?: number
+  /** Largest accepted `limit`; omitted leaves only the positive-integer constraint. */
+  maxLimit?: number
 }
 
-/** Source depth of one piece of paper evidence. */
-export type EvidenceSource = 'abstract' | 'fulltext'
+/** Source depth of one piece of paper evidence; v1 accepts only `abstract` and v2 extends it with full text. */
+export type EvidenceSource = 'abstract'
 
 /** How an evidence quote relates to the claim it supports. */
 export type EvidenceExtractionType = 'direct_quote' | 'inference'

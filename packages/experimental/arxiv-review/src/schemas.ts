@@ -58,8 +58,9 @@ const EVIDENCE_SCHEMA: JsonSchemaNode = {
     },
     source: {
       type: 'string',
-      enum: ['abstract', 'fulltext'],
-      description: 'Source of the evidence. Use "abstract" for evidence from the paper abstract; "fulltext" is for full-text evidence.',
+      enum: ['abstract'],
+      // v1 extracts evidence from abstracts only; v2 adds full-text sources.
+      description: 'Source of the evidence. v1 accepts only "abstract".',
     },
   },
   required: ['location', 'quote', 'extractionType', 'confidence', 'source'],
