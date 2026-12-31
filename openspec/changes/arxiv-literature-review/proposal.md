@@ -13,7 +13,7 @@
   - 证据库落盘为工作区文件：`literature-review/<主题>/` 目录下论文卡（一篇一 JSON，含 `evidence.source` 预留字段）、主题-方法-时间矩阵、综述稿、证据覆盖度报告与未支撑论断清单。
   - 受控返工回路：审校输出阻断/非阻断问题清单，阻断问题连同清单回传综合/分析预设，最多 `maxRounds` 轮。
 - 新增 `literature-review` profile 安装入口：`dsh plugin --profile literature-review add`，之后 `dsh --profile literature-review "综述 <主题>"` 一条命令运行。
-- 已知局限（写入包 README）：v1 分析输入为摘要+元数据，证据位置仅能标注到摘要级（论文卡 schema 已预留 `evidence.source: abstract | fulltext`，v2 引入全文获取无需破坏性变更）；arXiv API 无引用数据，影响力排序退化为相关性+时间排序。
+- 已知局限（写入包 README）：v1 分析输入为摘要+元数据，证据位置仅能标注到摘要级（论文卡 schema 的 `evidence.source` v1 取值 `abstract`，v2 引入全文获取时扩展 `fulltext` 无需破坏性变更）；arXiv API 无引用数据，影响力排序退化为相关性+时间排序。
 
 ## Capabilities
 
