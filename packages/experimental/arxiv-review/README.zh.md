@@ -1,0 +1,73 @@
+---
+description: "多 agent 的 arXiv 文献综述流水线实验插件包，生成可追溯的证据文件。"
+kind: "package-reference"
+---
+
+# @deepseek-ai/dsh-arxiv-review
+
+[English](README.md) | 中文
+
+## 概述
+
+`@deepseek-ai/dsh-arxiv-review` 是多 agent arXiv 文献综述流水线的实验插件包。当前包注册 `arxiv-review` Cordis 插件及空配置；`arxiv_search` 工具、角色预设、编排提示词和工作区证据文件将在后续变更中加入。[实验包分组](../README.zh.md)列出了本包。
+
+## 目录
+
+- [使用本包](#use-this-package)
+- [理解实现](#understand-the-implementation)
+- [模型体验](#model-experience)
+- [已知限制与延期工作](#known-limitations-and-deferred-work)
+- [开发备注](#dev-note)
+
+-----
+
+<a id="use-this-package"></a>
+## 使用本包
+
+把插件作为 `cordis.yml` 配置行挂载：
+
+```yaml
+- id: arxiv-review
+  name: '@deepseek-ai/dsh-arxiv-review'
+```
+
+插件目前不接受配置字段，也不注册工具、预设或提示词。
+
+-----
+
+<a id="understand-the-implementation"></a>
+## 理解实现
+
+<details>
+<summary>实现细节——点击展开</summary>
+
+[`src/index.ts`](src/index.ts) 导出函数插件的 `name`、空 `inject`、空 `Config` schema 与空操作 `apply`。
+
+</details>
+
+-----
+
+<a id="model-experience"></a>
+## 模型体验
+
+无，因为插件不注册任何模型上下文、工具或 Session 事件。
+
+#### KV Cache 影响
+
+无；插件不修改模型请求。
+
+## 已知限制与延期工作
+
+<a id="known-limitations-and-deferred-work"></a>
+
+- **仅脚手架** — 包只注册了空配置的插件；arXiv 检索工具、角色预设、编排提示词和证据文件尚未实现。
+
+<a id="dev-note"></a>
+### 开发备注
+
+<details>
+<summary>维护者工作上下文——点击展开</summary>
+
+无。
+
+</details>

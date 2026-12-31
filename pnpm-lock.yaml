@@ -11546,6 +11546,16 @@ importers:
         specifier: workspace:*
         version: link:../../typert/protocol
 
+  packages/experimental/arxiv-review:
+    dependencies:
+      '@deepseek-ai/schemastery':
+        specifier: link:../../../vendor/schemastery
+        version: link:../../../vendor/schemastery
+    devDependencies:
+      '@deepseek-ai/cordis':
+        specifier: workspace:~
+        version: link:../../../vendor/cordis
+
   packages/experimental/auto-review:
     dependencies:
       '@deepseek-ai/dsh-util-values':
