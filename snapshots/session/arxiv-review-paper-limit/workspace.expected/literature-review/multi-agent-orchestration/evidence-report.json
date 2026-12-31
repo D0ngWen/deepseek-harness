@@ -1,0 +1,71 @@
+{
+  "topic": "multi-agent-orchestration",
+  "arguments": [
+    {
+      "claim": "Orchestrating Multi-Agent Tool Use: The approach improves coordination on the reported benchmark.",
+      "citations": [
+        {
+          "arxivId": "2401.00001v1",
+          "location": "abstract:sentence 1",
+          "quote": "We study orchestrating multi-agent tool use for multi-agent systems.",
+          "extractionType": "direct_quote",
+          "confidence": 0.8,
+          "source": "abstract"
+        }
+      ]
+    },
+    {
+      "claim": "Centralized and Decentralized Agent Schedulers: The approach improves coordination on the reported benchmark.",
+      "citations": [
+        {
+          "arxivId": "2401.00002v1",
+          "location": "abstract:sentence 1",
+          "quote": "We study centralized and decentralized agent schedulers for multi-agent systems.",
+          "extractionType": "direct_quote",
+          "confidence": 0.8,
+          "source": "abstract"
+        }
+      ]
+    },
+    {
+      "claim": "Shared Memory for Cooperative Agents: The approach improves coordination on the reported benchmark.",
+      "citations": [
+        {
+          "arxivId": "2401.00003v1",
+          "location": "abstract:sentence 1",
+          "quote": "We study shared memory for cooperative agents for multi-agent systems.",
+          "extractionType": "direct_quote",
+          "confidence": 0.8,
+          "source": "abstract"
+        }
+      ]
+    },
+    {
+      "claim": "Evaluating Agent Coordination Protocols: The approach improves coordination on the reported benchmark.",
+      "citations": [
+        {
+          "arxivId": "2401.00004v1",
+          "location": "abstract:sentence 1",
+          "quote": "We study evaluating agent coordination protocols for multi-agent systems.",
+          "extractionType": "direct_quote",
+          "confidence": 0.8,
+          "source": "abstract"
+        }
+      ]
+    },
+    {
+      "claim": "Tool-Augmented Multi-Agent Workflows: The approach improves coordination on the reported benchmark.",
+      "citations": [
+        {
+          "arxivId": "2401.00005v1",
+          "location": "abstract:sentence 1",
+          "quote": "We study tool-augmented multi-agent workflows for multi-agent systems.",
+          "extractionType": "direct_quote",
+          "confidence": 0.8,
+          "source": "abstract"
+        }
+      ]
+    }
+  ],
+  "unsupportedClaims": []
+}

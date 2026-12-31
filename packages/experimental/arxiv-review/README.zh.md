@@ -1,6 +1,6 @@
 ---
 description: "多 agent 的 arXiv 文献综述流水线实验插件包，生成可追溯的证据文件。"
-kind: "package-reference"
+kind: "package-bundle"
 ---
 
 # @deepseek-ai/dsh-arxiv-review
@@ -9,7 +9,7 @@ kind: "package-reference"
 
 ## 概述
 
-`@deepseek-ai/dsh-arxiv-review` 是多 agent arXiv 文献综述流水线的实验插件包。当前包注册 `arxiv-review` Cordis 插件及其校验后的迭代与时间预算配置，以及 `arxiv_search` 工具；角色预设、编排提示词和工作区证据文件将在后续变更中加入。[实验包分组](../README.zh.md)列出了本包。
+`@deepseek-ai/dsh-arxiv-review` 是多 agent arXiv 文献综述流水线的实验插件包。它注册 `arxiv-review` Cordis 插件及其校验后的迭代、时间预算与角色提供方配置，注册 `arxiv_search` 工具、四个角色预设 `arxiv-retriever`、`arxiv-analyst`、`arxiv-synthesizer`、`arxiv-reviewer`、`arxiv_delegate` 工具以及负责人编排提示词。`literature-review` profile 模板以 `@deepseek-ai/dsh-base` 和 `@deepseek-ai/dsh-headless` 为基础，本包是安装到该 profile 的组合包层。负责人 agent 在各自会话中委托每个角色，接收符合该角色输出 schema 的 JSON，并把证据目录写入 `literature-review/<topic>/`。[实验包分组](../README.zh.md)列出了本包。
 
 ## 目录
 
@@ -24,18 +24,30 @@ kind: "package-reference"
 <a id="use-this-package"></a>
 ## 使用本包
 
-把插件作为 `cordis.yml` 配置行挂载：
+把本包安装为随附 `literature-review` profile 的一层：
+
+```sh
+dsh plugin --profile literature-review add ./packages/experimental/arxiv-review
+```
+
+第一条命令会按模板（`@deepseek-ai/dsh-base` 与 `@deepseek-ai/dsh-headless`）初始化 `literature-review`，并因为本包声明了 `dsh.bundle.patch` 而把 `@deepseek-ai/dsh-arxiv-review` 加入 `dsh.profile.bundles`。也可以直接把插件作为 `cordis.yml` 配置行挂载：
 
 ```yaml
 - id: arxiv-review
   name: '@deepseek-ai/dsh-arxiv-review'
 ```
 
-插件接受三个校验字段：`maxPapers`（整数 ≥ 1，默认 5）、`maxRounds`（整数 ≥ 1，默认 3）与 `timeBudgetMinutes`（正数，默认 30）。非法取值会使插件加载失败，并报错指明该字段。
+插件接受四个校验字段：`maxPapers`（整数 ≥ 1，默认 5）、`maxRounds`（整数 ≥ 1，默认 3）、`timeBudgetMinutes`（正的有限数值，默认 30）与 `subagentProvider`（非空字符串，默认 `spawn`）。非法取值会使插件加载失败，并报错指明该字段。
 
 ### 使用 arxiv_search
 
 插件注册面向模型的 `arxiv_search` 工具。调用时传入必填 `terms`、可选 `category`（例如 `cs.MA`）、可选 `dateRange`（包含 `YYYY-MM-DD` 格式的 `from` 与 `to` 日期）以及必填正整数 `limit`。工具查询 arXiv API，按基础 ID 合并重复版本并保留最新元数据，对完整结果列表强制执行 `limit`，返回 JSON `{ papers, message? }`。每篇论文包含 `arxivId`、`title`、`abstract`、`authors`、`published`、`categories`，并在存在时包含 `doi`。零匹配查询返回空 `papers` 列表并附带 `message`，而不是报错；网络、HTTP、解析与非法参数失败会返回指明失败阶段的类型化错误结果。
+
+### 使用 arxiv_delegate 与角色预设
+
+当 `subagents` 与 `systemPrompt` 服务可用时，插件注册 `arxiv_delegate`，并向非子代理会话加入负责人编排提示词。`arxiv_delegate` 接受 `role`（`retriever`、`analyst`、`synthesizer` 或 `reviewer`）、自包含的 `task` 与可选的 `label`。它用对应预设启动子代理会话，通过 `structured_output` 强制该角色的 JSON schema，并把结构化结果作为 JSON 文本返回。角色未返回结构化输出，或从被委托的角色会话发起调用，都会以类型化 `ArxivReviewError` 失败。
+
+负责人编排提示词要求负责人检索候选论文、逐篇分析至多 `maxPapers` 篇论文、综合综述稿与主题-方法-时间矩阵并审校结果。负责人是唯一写者，在 `literature-review/<topic>/` 下写入 `papers/<arXiv ID>.json`（包含 `evidence.source`、位置、摘录、抽取类型与置信度的论文卡）、`matrix.json`、`review.md`、`review-issues.json` 与 `evidence-report.json`。它把阻断的综合问题发回综合角色，把论文卡问题只发给涉事论文的分析角色，返工后重新审校；在审校通过、完成 `maxRounds` 轮返工、证据饱和、时间预算耗尽或达到 `maxPapers` 时停止。停止时若仍有阻断问题，负责人必须明确报告这些问题并说明综述未通过。
 
 -----
 
@@ -45,7 +57,7 @@ kind: "package-reference"
 <details>
 <summary>实现细节——点击展开</summary>
 
-[`src/index.ts`](src/index.ts) 导出函数插件的 `name`、`inject = ['tools']`、包含 `maxPapers`、`maxRounds` 与 `timeBudgetMinutes` 的 `Config` schema，以及 `apply`；`apply` 通过 `ctx.tools.register(defineTool(...))` 注册 `arxiv_search`。[`src/tool.ts`](src/tool.ts) 定义面向模型的工具 schema、输出渲染以及通用调用与结果呈现；执行时会把调用的中止信号传给 `searchArxiv`。`src/query.ts`、`src/atom.ts`、`src/dedup.ts` 与 `src/search.ts` 中的确定性检索核心负责构造 arXiv API 查询、用 `fast-xml-parser` 解析 Atom XML、按基础 arXiv ID 合并版本并保留最新元数据，以及强制执行调用方声明的结果上限。网络、HTTP、解析与查询参数失败均抛出带类型化 `ArxivReviewError` 错误码，并以错误工具结果到达模型。
+[`src/index.ts`](src/index.ts) 导出函数插件的 `name`、`inject = ['tools', 'agentPresets']`、`Config` schema 与 `apply`。`apply` 注册 `arxiv_search`；当 `subagents` 与 `systemPrompt` 存在时注册 `arxiv_delegate` 并加入编排提示词段；它注册四个角色预设并返回异步 disposer，在部分预设注册失败时回滚，在释放时注销预设。[`src/tool.ts`](src/tool.ts) 定义面向模型的 `arxiv_search` 工具；`src/query.ts`、`src/atom.ts`、`src/dedup.ts` 与 `src/search.ts` 中的确定性检索核心负责构造 arXiv API 查询、用 `fast-xml-parser` 解析 Atom XML、按基础 arXiv ID 合并版本并保留最新元数据，以及强制执行调用方声明的结果上限。[`src/presets.ts`](src/presets.ts) 定义四个角色 id、persona 提示词与输出 schema；[`src/schemas.ts`](src/schemas.ts) 定义论文列表、论文卡、综述稿与问题列表的 JSON schema。[`src/delegate.ts`](src/delegate.ts) 通过 `subagents.startActivation({ agentPreset, outputSchema, delivery: 'caller' })` 实现 `arxiv_delegate` 并校验完成后的结构化结果。[`src/orchestration.ts`](src/orchestration.ts) 用解析后的预算值构建负责人提示词。[`cordis.patch.yml`](cordis.patch.yml) 在本包被选为 profile 组合包层时插入插件行。网络、HTTP、解析、查询参数与角色失败均抛出带类型化 `ArxivReviewError` 错误码的错误，并以错误工具结果到达模型。
 
 </details>
 
@@ -82,11 +94,41 @@ kind: "package-reference"
 
 仅追加；新可见的工具调用与结果位于可复用请求前缀之后，不会使现有 KV Cache 条目失效。
 
+### 负责人编排提示词与角色预设
+
+#### 模型看到的内容
+
+非子代理负责人会话会收到包含配置值 `maxPapers`、`maxRounds` 与 `timeBudgetMinutes` 的编排提示词，以及带 `role`、`task` 与 `label` 参数的 `arxiv_delegate` 工具。由 `arxiv-retriever`、`arxiv-analyst`、`arxiv-synthesizer` 或 `arxiv-reviewer` 选中的角色会话会收到该角色的 persona 提示词以及对应输出 schema 的 `structured_output` 工具；被委托的角色会话不会收到编排提示词。
+
+#### Token 影响
+
+编排提示词与 `arxiv_delegate` 定义会为每次负责人请求增加固定开销。每个角色会话各自携带 persona 提示词、标准工具集与角色的 `structured_output` schema；提示词长度只随配置的数字变化。
+
+#### KV Cache 影响
+
+插件与配置不变时，提示词、预设与工具声明前缀保持稳定。修改预算配置或重新加载插件会改变负责人提示词或工具声明，并可能使从该处起的复用失效。
+
+### 委托角色结果
+
+#### 模型看到的内容
+
+成功的 `arxiv_delegate` 调用会以 JSON 文本返回角色的结构化结果。角色完成但未返回结构化输出时，会返回指明角色与 `ARXIV_REVIEW_ROLE_FAILED` 失败的错误工具结果；非法角色、嵌套委托或缺少 agent 上下文会返回带对应 `ArxivReviewError` 错误码的错误工具结果。
+
+#### Token 影响
+
+每次调用与结果都会保留在负责人对话中直到压缩；结构化 JSON 的大小受角色输出 schema 约束。
+
+#### KV Cache 影响
+
+仅追加；新可见的工具调用与结果位于可复用请求前缀之后，不会使现有 KV Cache 条目失效。
+
 ## 已知限制与延期工作
 
 <a id="known-limitations-and-deferred-work"></a>
 
-- **仅工具** — 包注册了 `arxiv_search` 与校验后的配置；角色预设、编排提示词和工作区证据文件尚未实现。
+- **实验性且仅基于摘要的证据** — 流水线仍为实验性，并从 arXiv 摘要提取证据（`source: "abstract"`）；全文证据提取与全文检索尚未实现。
+- **由负责人执行的落盘与限制** — 插件提供提示词、工具、schema 与预设；文件落盘、返工路由、预算检查与停止条件报告由负责人 agent 执行，因此不遵循提示词的模型仍可能漏写文件或误报停止条件。
+- **串行角色分析** — 负责人逐篇分析论文，每次调用运行一个角色激活；并行分析与共享角色对话尚未实现。
 
 <a id="dev-note"></a>
 ### 开发备注

@@ -7,3 +7,5 @@ header:
   class: arxiv-review-presets
   childSystemPrompts: [1, 2, 3, 4]
   childToolSchemas: [1, 2, 3, 4]
+workspace:
+  final: true

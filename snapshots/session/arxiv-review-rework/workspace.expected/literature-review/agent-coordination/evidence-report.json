@@ -1,0 +1,32 @@
+{
+  "topic": "agent-coordination",
+  "arguments": [
+    {
+      "claim": "Multi-Agent Orchestration: A Survey: Centralized schedulers dominate; decentralized protocols remain rare.",
+      "citations": [
+        {
+          "arxivId": "2401.12345v2",
+          "location": "abstract:sentence 1",
+          "quote": "We study multi-agent orchestration across heterogeneous tools and compare coordination protocols.",
+          "extractionType": "direct_quote",
+          "confidence": 0.9,
+          "source": "abstract"
+        }
+      ]
+    },
+    {
+      "claim": "Shared Memory for Tool-Augmented Agents: Shared memory reduced redundant calls by 31% while preserving task success.",
+      "citations": [
+        {
+          "arxivId": "2402.23456v1",
+          "location": "abstract:sentence 1",
+          "quote": "We present a shared memory layer that lets tool-augmented agents reuse intermediate results and reduce redundant calls.",
+          "extractionType": "direct_quote",
+          "confidence": 0.88,
+          "source": "abstract"
+        }
+      ]
+    }
+  ],
+  "unsupportedClaims": []
+}

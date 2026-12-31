@@ -1,0 +1,11 @@
+{
+  "issues": [
+    {
+      "severity": "non_blocking",
+      "target": {
+        "stage": "synthesis"
+      },
+      "description": "Consider grouping future work under a separate theme."
+    }
+  ]
+}

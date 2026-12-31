@@ -124,7 +124,7 @@ Examples:
 <a id="dsh-headless"></a>
 ## `dsh headless`
 
-调用方式: `dsh headless --help`, `dsh --profile headless --help`
+调用方式: `dsh headless --help`, `dsh --profile headless --help`, `dsh literature-review --help`, `dsh --profile literature-review --help`
 
 ```text
 Usage: dsh --profile headless [options] [task...]

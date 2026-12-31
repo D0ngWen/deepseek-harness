@@ -1,0 +1,29 @@
+{
+  "arxivId": "2401.12345v2",
+  "title": "Multi-Agent Orchestration: A Survey",
+  "researchQuestion": "How do multi-agent systems coordinate heterogeneous tools?",
+  "method": "We survey orchestration architectures and compare coordination protocols.",
+  "data": "42 papers published between 2020 and 2024.",
+  "results": "Centralized schedulers dominate; decentralized protocols remain rare.",
+  "limitations": "The survey covers only English-language arXiv preprints.",
+  "evidence": [
+    {
+      "location": "abstract:sentence 1",
+      "quote": "We study multi-agent orchestration across heterogeneous tools and compare coordination protocols.",
+      "extractionType": "direct_quote",
+      "confidence": 0.9,
+      "source": "abstract"
+    },
+    {
+      "location": "abstract:sentence 3",
+      "quote": "The survey covers only English-language arXiv preprints.",
+      "extractionType": "direct_quote",
+      "confidence": 0.85,
+      "source": "abstract"
+    }
+  ],
+  "qualityScore": 7.5,
+  "researchGaps": [
+    "Evaluate decentralized coordination under tool failures."
+  ]
+}

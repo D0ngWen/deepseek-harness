@@ -1,0 +1,11 @@
+{
+  "issues": [
+    {
+      "severity": "non_blocking",
+      "target": {
+        "stage": "synthesis"
+      },
+      "description": "Clarify the publication trend sentence."
+    }
+  ]
+}

@@ -50,6 +50,7 @@ describe('Shipped profile templates', () => {
       'sdk-preset': { bundles: ['@deepseek-ai/dsh-base', '@deepseek-ai/dsh-sdk-app', '@deepseek-ai/dsh-sdk-preset'] },
       'sdk-minimal': { bundles: ['@deepseek-ai/dsh-sdk-minimal'] },
       'cua-mcp': { bundles: ['@deepseek-ai/dsh-cua-mcp'] },
+      'literature-review': { bundles: ['@deepseek-ai/dsh-base', '@deepseek-ai/dsh-headless'] },
     })
   })
 

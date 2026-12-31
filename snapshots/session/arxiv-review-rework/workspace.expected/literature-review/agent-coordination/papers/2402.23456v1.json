@@ -1,0 +1,22 @@
+{
+  "arxivId": "2402.23456v1",
+  "title": "Shared Memory for Tool-Augmented Agents",
+  "researchQuestion": "Can shared memory reduce redundant tool calls across agents?",
+  "method": "We introduce a shared memory layer and evaluate it on tool-augmented agent tasks.",
+  "data": "Two benchmark suites with 1,200 tool-use episodes.",
+  "results": "Shared memory reduced redundant calls by 31% while preserving task success.",
+  "limitations": "The evaluation covers only short-horizon tasks.",
+  "evidence": [
+    {
+      "location": "abstract:sentence 1",
+      "quote": "We present a shared memory layer that lets tool-augmented agents reuse intermediate results and reduce redundant calls.",
+      "extractionType": "direct_quote",
+      "confidence": 0.88,
+      "source": "abstract"
+    }
+  ],
+  "qualityScore": 7.8,
+  "researchGaps": [
+    "Test shared memory under long-horizon tasks and stale entries."
+  ]
+}

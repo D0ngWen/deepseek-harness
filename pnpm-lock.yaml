@@ -11551,6 +11551,9 @@ importers:
 
   packages/experimental/arxiv-review:
     dependencies:
+      '@deepseek-ai/dsh-persona':
+        specifier: workspace:*
+        version: link:../../preset/persona
       '@deepseek-ai/schemastery':
         specifier: link:../../../vendor/schemastery
         version: link:../../../vendor/schemastery
@@ -11585,9 +11588,6 @@ importers:
       '@deepseek-ai/dsh-llm':
         specifier: workspace:*
         version: link:../../llm/llm
-      '@deepseek-ai/dsh-persona':
-        specifier: workspace:*
-        version: link:../../preset/persona
       '@deepseek-ai/dsh-session':
         specifier: workspace:*
         version: link:../../core/session

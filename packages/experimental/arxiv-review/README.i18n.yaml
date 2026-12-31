@@ -3,26 +3,29 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/experimental/arxiv-review/README.md
 /:
-  en: 7dcf3cdd590ce604
-  zh: 123983227ae8be6b
+  en: 82603645dcdc682d
+  zh: afad9d7515a49391
 /deepseek-ai-dsh-arxiv-review:
   en: 708a5a249e9c9cee
   zh: 3864ebdb2096240a
 /deepseek-ai-dsh-arxiv-review/summary:
-  en: 29a5e5b6b7d4cbef
-  zh: 382d2858213a8364
+  en: 3db386e7b122290e
+  zh: 08c910b01b8b1c64
 /deepseek-ai-dsh-arxiv-review/table-of-contents:
   en: 76368b6b1da79c80
   zh: 52384aee991ac542
 /deepseek-ai-dsh-arxiv-review/use-this-package:
-  en: bbb362504c2665c4
-  zh: 76616e582b0761ab
+  en: 9974b5a67af1f039
+  zh: 6be0032c04704b91
 /deepseek-ai-dsh-arxiv-review/use-this-package/using-arxiv-search:
-  en: 0e0297dadafa880a
-  zh: b6dcde6f47fb59fd
+  en: 3daedb4bf8c15428
+  zh: 1beeb091b2e09350
+/deepseek-ai-dsh-arxiv-review/use-this-package/using-arxiv-delegate-and-the-role-presets:
+  en: 9f9c4e340b033239
+  zh: f65b6a76eff068df
 /deepseek-ai-dsh-arxiv-review/understand-the-implementation:
-  en: 823d5e3f20974a23
-  zh: 166e855f74a4c83b
+  en: 45b4f61350cc9b27
+  zh: 41be9aa3e2ec2db0
 /deepseek-ai-dsh-arxiv-review/model-experience:
   en: 215e7ba838619b7b
   zh: a311da3843709f90
@@ -50,9 +53,33 @@
 /deepseek-ai-dsh-arxiv-review/model-experience/search-result/kv-cache-effect:
   en: ae7a5e9c2643948b
   zh: 510f38307d83a70a
+/deepseek-ai-dsh-arxiv-review/model-experience/lead-orchestration-prompt-and-role-presets:
+  en: f9cc4732491785ba
+  zh: 786a55d67c70fa6c
+/deepseek-ai-dsh-arxiv-review/model-experience/lead-orchestration-prompt-and-role-presets/what-the-model-sees:
+  en: 9131e2c8ab23c919
+  zh: b53f70e85daa9c6d
+/deepseek-ai-dsh-arxiv-review/model-experience/lead-orchestration-prompt-and-role-presets/token-effect:
+  en: c4b3b638ff85d4a0
+  zh: 76b8da7dc3a54d64
+/deepseek-ai-dsh-arxiv-review/model-experience/lead-orchestration-prompt-and-role-presets/kv-cache-effect:
+  en: 3a742884654c185f
+  zh: 524f714666fe9aad
+/deepseek-ai-dsh-arxiv-review/model-experience/delegated-role-result:
+  en: ca148cf881a6d99e
+  zh: 514e81a21c1723d4
+/deepseek-ai-dsh-arxiv-review/model-experience/delegated-role-result/what-the-model-sees:
+  en: 3d3efc92b90defe4
+  zh: 19c36d5e26d690f5
+/deepseek-ai-dsh-arxiv-review/model-experience/delegated-role-result/token-effect:
+  en: 4330a5326a8b0b6c
+  zh: 512a4d02d5ec824e
+/deepseek-ai-dsh-arxiv-review/model-experience/delegated-role-result/kv-cache-effect:
+  en: ae7a5e9c2643948b
+  zh: 510f38307d83a70a
 /deepseek-ai-dsh-arxiv-review/known-limitations-and-deferred-work:
-  en: e8d39bade19f58f2
-  zh: b3a04ce4aff3b560
+  en: d85c3295a49d8b91
+  zh: c45ffebdc229310b
 /deepseek-ai-dsh-arxiv-review/known-limitations-and-deferred-work/dev-note:
   en: e67f633dc6fe7773
   zh: e88aeb617ffb74ea
