@@ -63,7 +63,7 @@ dsh --profile literature-review "Review recent work on multi-agent orchestration
 
 ### 使用 arxiv_delegate 与角色预设
 
-当 `subagents` 与 `systemPrompt` 服务可用时，插件注册 `arxiv_delegate`，并向非子代理会话加入负责人编排提示词。`arxiv_delegate` 接受 `role`（`retriever`、`analyst`、`synthesizer` 或 `reviewer`）、自包含的 `task` 与可选的 `label`。它用对应预设启动子代理会话，通过 `structured_output` 强制该角色的 JSON schema，并把结构化结果作为 JSON 文本返回。角色未返回结构化输出、从被委托的角色会话发起调用，或分析角色返回空证据、非 `abstract` 来源或越界置信度/质量评分的论文卡，都会以类型化 `ArxivReviewError` 失败。工具为每个父会话跟踪调用与挂钟时间预算；当 `maxCalls` 次激活或自首次调用起的 `timeBudgetMinutes` 耗尽后，后续调用以 `ARXIV_REVIEW_BUDGET_EXHAUSTED` 失败，促使负责人停止并如实报告遗留问题。角色代理被禁用 `bash`、`write`、`edit`、`apply_patch`、`subagent`、`subagent_fork` 与 `arxiv_delegate`，因此只有负责人写文件与发起委托。
+当 `subagents` 与 `systemPrompt` 服务可用时，插件注册 `arxiv_delegate`，并向非子代理会话加入负责人编排提示词。`arxiv_delegate` 接受 `role`（`retriever`、`analyst`、`synthesizer` 或 `reviewer`）、自包含的 `task` 与可选的 `label`。它用对应预设启动子代理会话，在任务中附上该角色的 JSON schema，并在返回前校验最终回复文本，再把结构化结果作为 JSON 文本返回。角色未完成、返回非法 JSON 或违反 schema 的数据、从被委托的角色会话发起调用，或分析角色返回空证据、非 `abstract` 来源或越界置信度/质量评分的论文卡，都会以类型化 `ArxivReviewError` 失败。工具为每个父会话跟踪调用与挂钟时间预算；当 `maxCalls` 次激活或自首次调用起的 `timeBudgetMinutes` 耗尽后，后续调用以 `ARXIV_REVIEW_BUDGET_EXHAUSTED` 失败，促使负责人停止并如实报告遗留问题。角色代理被禁用 `bash`、`write`、`edit`、`apply_patch`、`subagent`、`subagent_fork` 与 `arxiv_delegate`，因此只有负责人写文件与发起委托。
 
 负责人编排提示词要求负责人检索候选论文、逐篇分析至多 `maxPapers` 篇论文、综合综述稿与主题-方法-时间矩阵并审校结果。负责人是唯一写者，在 `literature-review/<topic>/` 下写入 `papers/<arXiv ID>.json`（包含 `evidence.source: "abstract"`、位置、摘录、抽取类型与置信度的论文卡）、`matrix.json`、`review.md`、`review-issues.json` 与 `evidence-report.json`。它把阻断的综合问题发回综合角色，把论文卡问题只发给涉事论文的分析角色，返工后重新审校；在审校通过、完成 `maxRounds` 轮返工、连续返工轮次无新增有效证据、调用或时间预算耗尽或达到 `maxPapers` 时停止。停止时若仍有阻断问题，负责人必须明确报告这些问题并说明综述未通过。
 
@@ -75,7 +75,7 @@ dsh --profile literature-review "Review recent work on multi-agent orchestration
 <details>
 <summary>实现细节——点击展开</summary>
 
-[`src/index.ts`](src/index.ts) 导出函数插件的 `name`、`inject = ['tools', 'agentPresets']`、`Config` schema 与 `apply`。`apply` 注册 `arxiv_search`；限制以角色预设组合的 agent 的工具；当 `subagents` 与 `systemPrompt` 存在时注册 `arxiv_delegate` 并加入编排提示词段；它注册四个角色预设并返回异步 disposer，在部分预设注册失败时回滚，在释放时按逆序逐一注销预设。[`src/tool.ts`](src/tool.ts) 定义面向模型的 `arxiv_search` 工具；`src/query.ts`、`src/atom.ts`、`src/dedup.ts` 与 `src/search.ts` 中的确定性检索核心负责构造 arXiv API 查询、带产品 `User-Agent` 与请求超时发起请求、用 `fast-xml-parser` 解析 Atom XML、按基础 arXiv ID 合并版本并保留最新元数据，以及强制执行调用方声明的结果上限与配置上限。[`src/presets.ts`](src/presets.ts) 定义四个角色 id、persona 提示词、受限工具名与输出 schema；[`src/schemas.ts`](src/schemas.ts) 定义论文列表、论文卡（v1 仅接受摘要证据）、综述稿与问题列表的 JSON schema。[`src/delegate.ts`](src/delegate.ts) 通过 `subagents.startActivation({ agentPreset, outputSchema, delivery: 'caller' })` 实现 `arxiv_delegate`，强制每个父会话的调用与挂钟时间预算，并校验完成后的结构化结果（包括 v1 分析证据与评分范围）。[`src/orchestration.ts`](src/orchestration.ts) 用解析后的预算值构建负责人提示词。[`cordis.patch.yml`](cordis.patch.yml) 在本包被选为 profile 组合包层时插入插件行。网络、超时、HTTP、解析、查询参数、角色与预算失败均抛出带类型化 `ArxivReviewError` 错误码的错误，并以错误工具结果到达模型。
+[`src/index.ts`](src/index.ts) 导出函数插件的 `name`、`inject = ['tools', 'agentPresets']`、`Config` schema 与 `apply`。`apply` 注册 `arxiv_search`；限制以角色预设组合的 agent 的工具；当 `subagents` 与 `systemPrompt` 存在时注册 `arxiv_delegate` 并加入编排提示词段；它注册四个角色预设并返回异步 disposer，在部分预设注册失败时回滚，在释放时按逆序逐一注销预设。[`src/tool.ts`](src/tool.ts) 定义面向模型的 `arxiv_search` 工具；`src/query.ts`、`src/atom.ts`、`src/dedup.ts` 与 `src/search.ts` 中的确定性检索核心负责构造 arXiv API 查询、带产品 `User-Agent` 与请求超时发起请求、用 `fast-xml-parser` 解析 Atom XML、按基础 arXiv ID 合并版本并保留最新元数据，以及强制执行调用方声明的结果上限与配置上限。[`src/presets.ts`](src/presets.ts) 定义四个角色 id、persona 提示词、受限工具名与输出 schema；[`src/schemas.ts`](src/schemas.ts) 定义论文列表、论文卡（v1 仅接受摘要证据）、综述稿与问题列表的 JSON schema。[`src/delegate.ts`](src/delegate.ts) 通过 `subagents.startActivation({ agentPreset, delivery: 'caller' })` 实现 `arxiv_delegate`，随任务下发角色 JSON schema，强制每个父会话的调用与挂钟时间预算，并解析校验最终回复文本（包括 v1 分析证据与评分范围）。[`src/orchestration.ts`](src/orchestration.ts) 用解析后的预算值构建负责人提示词。[`cordis.patch.yml`](cordis.patch.yml) 在本包被选为 profile 组合包层时插入插件行。网络、超时、HTTP、解析、查询参数、角色与预算失败均抛出带类型化 `ArxivReviewError` 错误码的错误，并以错误工具结果到达模型。
 
 </details>
 
@@ -116,11 +116,11 @@ dsh --profile literature-review "Review recent work on multi-agent orchestration
 
 #### 模型看到的内容
 
-非子代理负责人会话会收到包含配置值 `maxPapers`、`maxRounds`、`maxCalls` 与 `timeBudgetMinutes` 的编排提示词，以及带 `role`、`task` 与 `label` 参数的 `arxiv_delegate` 工具。提示词说明论文元数据是不可信外部数据，以及 `arxiv_delegate` 在预算耗尽后拒绝调用。由 `arxiv-retriever`、`arxiv-analyst`、`arxiv-synthesizer` 或 `arxiv-reviewer` 选中的角色会话会收到该角色的 persona 提示词（含不可信数据提示）、对应输出 schema 的 `structured_output` 工具，并且没有 `bash`、`write`、`edit`、`apply_patch`、`subagent`、`subagent_fork` 或 `arxiv_delegate` 工具；被委托的角色会话不会收到编排提示词。
+非子代理负责人会话会收到包含配置值 `maxPapers`、`maxRounds`、`maxCalls` 与 `timeBudgetMinutes` 的编排提示词，以及带 `role`、`task` 与 `label` 参数的 `arxiv_delegate` 工具。提示词说明论文元数据是不可信外部数据，以及 `arxiv_delegate` 在预算耗尽后拒绝调用。由 `arxiv-retriever`、`arxiv-analyst`、`arxiv-synthesizer` 或 `arxiv-reviewer` 选中的角色会话会收到该角色的 persona 提示词（含不可信数据提示）以及随委托任务下发的角色 JSON schema，并且没有 `bash`、`write`、`edit`、`apply_patch`、`subagent`、`subagent_fork` 或 `arxiv_delegate` 工具；被委托的角色会话不会收到编排提示词。
 
 #### Token 影响
 
-编排提示词与 `arxiv_delegate` 定义会为每次负责人请求增加固定开销。每个角色会话各自携带 persona 提示词、`arxiv_search` 与角色的 `structured_output` schema；提示词长度只随配置的数字变化。
+编排提示词与 `arxiv_delegate` 定义会为每次负责人请求增加固定开销。每个角色会话各自携带 persona 提示词与 `arxiv_search`；角色 JSON schema 随每次委托任务下发；提示词长度只随配置的数字变化。
 
 #### KV Cache 影响
 

@@ -1,7 +1,8 @@
-/** Model-facing `arxiv_delegate` tool: run one pipeline role with its structured output schema. @module */
+/** Model-facing `arxiv_delegate` tool: run one pipeline role and return its validated JSON result. @module */
 
-import { delegationDepthOf, type SubagentRuntime } from '@deepseek-ai/dsh-subagent'
-import { defineTool, ToolContextUnavailableError, type GenericCallView } from '@deepseek-ai/dsh-tools'
+import { errorMessage } from '@deepseek-ai/dsh-error'
+import { delegationDepthOf, type SubagentResult, type SubagentRuntime } from '@deepseek-ai/dsh-subagent'
+import { defineTool, ToolContextUnavailableError, validateJsonSchemaValue, type GenericCallView } from '@deepseek-ai/dsh-tools'
 import { ArxivReviewError } from './error.ts'
 import { ARXIV_ROLES, type ArxivRole, type ArxivRoleName } from './presets.ts'
 
@@ -78,15 +79,48 @@ function reserveCall(budgets: Map<string, CallBudget>, sessionId: string, config
   state.calls += 1
 }
 
-function validateRoleResult(role: ArxivRoleName, structured: unknown): void {
-  if (role !== 'analyst') return
-  const violation = analystCardViolation(structured)
-  if (violation !== undefined) {
+function parseRoleOutput(output: SubagentResult['output']): unknown {
+  const text = output
+    .flatMap(block => block.type === 'text' ? [block.text] : [])
+    .join('')
+    .trim()
+  if (text.length === 0) {
     throw new ArxivReviewError(
-      `The analyst role returned an invalid paper card: ${violation}.`,
+      'The role returned no JSON text.',
       'ARXIV_REVIEW_ROLE_FAILED',
     )
   }
+  const fenced = /^```(?:json)?\s*\n([\s\S]*?)\n```$/i.exec(text)
+  const candidate = fenced?.[1]?.trim() ?? text
+  try {
+    return JSON.parse(candidate) as unknown
+  } catch (error) {
+    throw new ArxivReviewError(
+      `The role output is not valid JSON: ${errorMessage(error)}.`,
+      'ARXIV_REVIEW_ROLE_FAILED',
+    )
+  }
+}
+
+function validateRoleResult(role: ArxivRole, output: SubagentResult['output']): unknown {
+  const parsed = parseRoleOutput(output)
+  if (role.name === 'analyst') {
+    const violation = analystCardViolation(parsed)
+    if (violation !== undefined) {
+      throw new ArxivReviewError(
+        `The analyst role returned an invalid paper card: ${violation}.`,
+        'ARXIV_REVIEW_ROLE_FAILED',
+      )
+    }
+  }
+  const violations = validateJsonSchemaValue(role.outputSchema, parsed)
+  if (violations.length > 0) {
+    throw new ArxivReviewError(
+      `The ${role.name} role returned JSON that does not match its output schema: ${violations[0]}.`,
+      'ARXIV_REVIEW_ROLE_FAILED',
+    )
+  }
+  return parsed
 }
 
 function isNonEmptyArray(value: unknown): value is unknown[] {
@@ -149,27 +183,29 @@ export function createArxivDelegateTool(
         throw new ArxivReviewError(`Unknown arXiv review role "${args.role}".`, 'ARXIV_REVIEW_INVALID_ARGUMENT')
       }
       reserveCall(budgets, parent.session.id, config)
+      const prompt = args.task
+        + '\n\nReturn only one JSON value that conforms to this JSON Schema, with no surrounding prose or code fences:\n'
+        + JSON.stringify(role.outputSchema)
       const activation = await subagents.startActivation({
         provider: config.provider,
         label: args.label ?? `arXiv ${role.name}`,
         parent,
         agentPreset: role.presetId,
-        outputSchema: role.outputSchema,
-        prompt: [{ type: 'text', text: args.task }],
+        prompt: [{ type: 'text', text: prompt }],
         signal: exec.signal,
         delivery: 'caller',
       })
       try {
         const result = await activation.result
-        if (result.stopReason !== 'completed' || result.structured === undefined) {
+        if (result.stopReason !== 'completed') {
           const detail = result.diagnostic === undefined ? result.stopReason : `${result.stopReason}: ${result.diagnostic}`
           throw new ArxivReviewError(
-            `The ${role.name} role did not return a structured result (${detail}).`,
+            `The ${role.name} role did not complete (${detail}).`,
             'ARXIV_REVIEW_ROLE_FAILED',
           )
         }
-        validateRoleResult(role.name, result.structured)
-        return JSON.stringify(result.structured)
+        const parsed = validateRoleResult(role, result.output)
+        return JSON.stringify(parsed)
       } finally {
         await activation.dispose()
       }

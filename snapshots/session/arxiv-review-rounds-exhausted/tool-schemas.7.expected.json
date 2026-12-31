@@ -250,67 +250,6 @@
       }
     },
     {
-      "name": "structured_output",
-      "description": "Report your final structured result. Call this exactly once, when your answer is complete; the arguments must match this tool's parameter schema exactly.",
-      "parameters": {
-        "type": "object",
-        "additionalProperties": false,
-        "properties": {
-          "review": {
-            "type": "string",
-            "description": "Review draft in Markdown; every argument binds arXiv IDs, evidence locations, quotes, extraction types, and confidence."
-          },
-          "matrix": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "additionalProperties": false,
-              "properties": {
-                "theme": {
-                  "type": "string",
-                  "description": "Theme grouping related papers."
-                },
-                "method": {
-                  "type": "string",
-                  "description": "Method or approach shared by the papers."
-                },
-                "time": {
-                  "type": "string",
-                  "description": "Publication period or year for the row."
-                },
-                "arxivIds": {
-                  "type": "array",
-                  "items": {
-                    "type": "string"
-                  },
-                  "description": "Versioned arXiv identifiers of papers in this theme-method-time cell."
-                }
-              },
-              "required": [
-                "theme",
-                "method",
-                "time",
-                "arxivIds"
-              ]
-            },
-            "description": "Theme-method-time matrix rows."
-          },
-          "unsupportedClaims": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "description": "Claims the paper cards do not support; empty when every claim is supported."
-          }
-        },
-        "required": [
-          "review",
-          "matrix",
-          "unsupportedClaims"
-        ]
-      }
-    },
-    {
       "name": "todo_write",
       "description": "Record and update a task list to plan multi-step work and show progress; skip it for trivial single-step tasks. Add one todo per concrete step before you start. While work remains, keep the todos being worked on `in_progress`, several only when work runs in parallel. Mark each todo `completed` as soon as it is done.",
       "parameters": {

@@ -1114,7 +1114,7 @@ async function verifyArxivReview(scenarioName: string, logs: readonly SessionLog
       if (result?.type === 'tool/result') {
         expect(result.data.message.isError).toBe(true)
         expect(result.data.message.content.flatMap(block => block.type === 'text' ? [block.text] : []).join(''))
-          .toContain('did not return a structured result')
+          .toContain('role output is not valid JSON')
       }
       expect(finalText).toContain('Pipeline interrupted during synthesis')
       expect(finalText).toContain('Review passed: no')

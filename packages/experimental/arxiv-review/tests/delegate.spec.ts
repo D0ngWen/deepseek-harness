@@ -65,10 +65,14 @@ function validAnalystCard() {
   }
 }
 
+function textOutput(value: unknown) {
+  return [{ type: 'text' as const, text: typeof value === 'string' ? value : JSON.stringify(value) }]
+}
+
 describe('arxiv_delegate tool', () => {
-  it('starts the selected role preset with its output schema and returns the structured result as JSON', async () => {
+  it('starts the selected role preset with its JSON schema instruction and returns the validated result as JSON', async () => {
     const retriever = ARXIV_ROLES.find(role => role.name === 'retriever')!
-    const result = Promise.resolve({ output: [], stopReason: 'completed' as const, structured: { papers: [] } })
+    const result = Promise.resolve({ output: textOutput({ papers: [] }), stopReason: 'completed' as const })
     const { subagents, startActivation, dispose } = stubSubagents(result)
     const tool = delegateTool(subagents)
 
@@ -84,15 +88,14 @@ describe('arxiv_delegate tool', () => {
       label: 'Retrieve papers',
       parent,
       agentPreset: retriever.presetId,
-      outputSchema: retriever.outputSchema,
-      prompt: [{ type: 'text', text: 'Find papers about orchestration.' }],
+      prompt: [{ type: 'text', text: 'Find papers about orchestration.\n\nReturn only one JSON value that conforms to this JSON Schema, with no surrounding prose or code fences:\n' + JSON.stringify(retriever.outputSchema) }],
       signal: controller.signal,
       delivery: 'caller',
     })
     expect(dispose).toHaveBeenCalledOnce()
   })
 
-  it('rejects a role run that ends without structured output and still disposes the activation', async () => {
+  it('rejects a role run that does not complete and still disposes the activation', async () => {
     const result = Promise.resolve({ output: [], stopReason: 'error' as const, diagnostic: 'model failed' })
     const { subagents, dispose } = stubSubagents(result)
     const tool = delegateTool(subagents)
@@ -103,6 +106,34 @@ describe('arxiv_delegate tool', () => {
     expect(error).toBeInstanceOf(ArxivReviewError)
     expect((error as ArxivReviewError).code).toBe('ARXIV_REVIEW_ROLE_FAILED')
     expect((error as Error).message).toContain('model failed')
+    expect(dispose).toHaveBeenCalledOnce()
+  })
+
+  it('rejects non-JSON role output', async () => {
+    const result = Promise.resolve({ output: textOutput('plain text'), stopReason: 'completed' as const })
+    const { subagents, dispose } = stubSubagents(result)
+    const tool = delegateTool(subagents)
+
+    const error = await tool.execute({ role: 'reviewer', task: 'Review.' }, execWith(parent))
+      .then(() => undefined, (reason: unknown) => reason)
+
+    expect(error).toBeInstanceOf(ArxivReviewError)
+    expect((error as ArxivReviewError).code).toBe('ARXIV_REVIEW_ROLE_FAILED')
+    expect((error as Error).message).toContain('not valid JSON')
+    expect(dispose).toHaveBeenCalledOnce()
+  })
+
+  it('rejects role JSON that violates the role output schema', async () => {
+    const result = Promise.resolve({ output: textOutput({ wrong: true }), stopReason: 'completed' as const })
+    const { subagents, dispose } = stubSubagents(result)
+    const tool = delegateTool(subagents)
+
+    const error = await tool.execute({ role: 'reviewer', task: 'Review.' }, execWith(parent))
+      .then(() => undefined, (reason: unknown) => reason)
+
+    expect(error).toBeInstanceOf(ArxivReviewError)
+    expect((error as ArxivReviewError).code).toBe('ARXIV_REVIEW_ROLE_FAILED')
+    expect((error as Error).message).toContain('does not match its output schema')
     expect(dispose).toHaveBeenCalledOnce()
   })
 
@@ -142,7 +173,7 @@ describe('arxiv_delegate tool', () => {
   })
 
   it('rejects calls once the per-session call budget is spent', async () => {
-    const result = Promise.resolve({ output: [], stopReason: 'completed' as const, structured: { papers: [] } })
+    const result = Promise.resolve({ output: textOutput({ papers: [] }), stopReason: 'completed' as const })
     const { subagents, startActivation } = stubSubagents(result)
     const tool = delegateTool(subagents, { maxCalls: 2 })
 
@@ -164,7 +195,7 @@ describe('arxiv_delegate tool', () => {
     vi.useFakeTimers()
     try {
       vi.setSystemTime(new Date('2026-01-01T00:00:00Z'))
-      const result = Promise.resolve({ output: [], stopReason: 'completed' as const, structured: { papers: [] } })
+      const result = Promise.resolve({ output: textOutput({ papers: [] }), stopReason: 'completed' as const })
       const { subagents, startActivation } = stubSubagents(result)
       const tool = delegateTool(subagents, { maxCalls: 10, timeBudgetMinutes: 30 })
 
@@ -202,9 +233,9 @@ describe('arxiv_delegate tool', () => {
     ],
     ['qualityScore above 10', { ...validAnalystCard(), qualityScore: 11 }, /qualityScore must be a number from 0 to 10/],
     ['negative qualityScore', { ...validAnalystCard(), qualityScore: -1 }, /qualityScore must be a number from 0 to 10/],
-    ['non-object result', 'paper card text', /result is not a JSON object/],
+    ['non-object result', '"paper card text"', /result is not a JSON object/],
   ])('rejects an analyst card with %s', async (_label, structured, pattern) => {
-    const result = Promise.resolve({ output: [], stopReason: 'completed' as const, structured })
+    const result = Promise.resolve({ output: textOutput(structured), stopReason: 'completed' as const })
     const { subagents, dispose } = stubSubagents(result)
     const tool = delegateTool(subagents)
 
@@ -223,7 +254,7 @@ describe('arxiv_delegate tool', () => {
       evidence: [{ ...validAnalystEvidence(), confidence: 1 }],
       qualityScore: 10,
     }
-    const result = Promise.resolve({ output: [], stopReason: 'completed' as const, structured: card })
+    const result = Promise.resolve({ output: textOutput(card), stopReason: 'completed' as const })
     const { subagents } = stubSubagents(result)
     const tool = delegateTool(subagents)
 

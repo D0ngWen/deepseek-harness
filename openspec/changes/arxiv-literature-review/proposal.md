@@ -2,7 +2,7 @@
 
 ## Why
 
-需求 [plugin_docs/基于多agent的arxiv论文综述系统.md](../../../plugin_docs/基于多agent的arxiv论文综述系统.md) 要求一个链式流水线论文综述系统：质量与可追溯性优先，每条论证绑定证据来源，每步产物可审计。DSH 已具备原生子代理（agentPreset 角色预设 + outputSchema 结构化交接 + 独立 Session 日志）能力，正好承载四个 Agent 角色（检索/分析/综合/审校）的编排，因此以插件形态实现该系统，而不是改动 agent loop。
+需求 [plugin_docs/基于多agent的arxiv论文综述系统.md](../../../plugin_docs/基于多agent的arxiv论文综述系统.md) 要求一个链式流水线论文综述系统：质量与可追溯性优先，每条论证绑定证据来源，每步产物可审计。DSH 已具备原生子代理（agentPreset 角色预设 + 独立 Session 日志 + caller 交付）能力，正好承载四个 Agent 角色（检索/分析/综合/审校）的编排，因此以插件形态实现该系统，而不是改动 agent loop。
 
 ## What Changes
 

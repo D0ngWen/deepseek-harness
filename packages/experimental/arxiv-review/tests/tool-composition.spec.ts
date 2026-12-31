@@ -84,7 +84,7 @@ async function bootComposition(script: ConstructorParameters<typeof MockAdapter>
 
   const context = ctx = new Context()
   context.baseUrl = pathToFileURL(root).href + '/'
-  await context.plugin(Loader)
+  await context.use(Loader)
   context.loader.builtins.include = Include
   const internal: ModuleLoaderV2 = {
     version: 'v2',
@@ -109,7 +109,10 @@ async function bootComposition(script: ConstructorParameters<typeof MockAdapter>
 }
 
 async function runModelTurn(composition: Composition, prompt: string): Promise<readonly SessionEvent[]> {
-  const agent = await composition.ctx.agentLoop.create(brandString<SessionId>('composed'), { provider: 'mock', model: 'mock' })
+  const { agent } = await composition.ctx.agents.create({
+    sessionId: brandString<SessionId>('composed'),
+    agentOptions: { provider: 'mock', model: 'mock' },
+  })
   agent.followup(createUserMessage({ content: [{ type: 'text', text: prompt }], source: { kind: 'user' } }))
   await agent.whenIdle()
   return agent.session.snapshotEvents()

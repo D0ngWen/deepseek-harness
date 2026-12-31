@@ -4,7 +4,7 @@
 
 DSH 提供本设计依赖的三个既有扩展点，全部不改核心：
 
-- **子代理**（[docs/subsystems/subagent.md](../../../../docs/subsystems/subagent.md)）：`startActivation` 支持 `agentPreset`（角色独立组合）与 `outputSchema`（强制结构化 JSON 返回），每个子代理是独立 Session（日志隔离）。
+- **子代理**（[docs/subsystems/subagent.md](../../../../docs/subsystems/subagent.md)）：`startActivation` 支持 `agentPreset`（角色独立组合）与 `delivery: 'caller'`（编排方直取最终文本输出），每个子代理是独立 Session（日志隔离）。上游已移除 `outputSchema` / `structured_output` 协议，角色输出 schema 由 `arxiv_delegate` 随任务下发并在返回文本上校验。
 - **工具注册**（[docs/cordis-tutorial/07-into-the-harness.md](../../../../docs/cordis-tutorial/07-into-the-harness.md)）：`ctx.tools.register(defineTool(...))` 定义 model-facing 工具，含参数 schema、输出 schema 与 execute。
 - **profile 层**：`dsh plugin --profile <name> add <package>` 把插件包注册为 profile 的补丁层，profile 是唯一的应用启动形态。
 
@@ -32,16 +32,16 @@ DSH 提供本设计依赖的三个既有扩展点，全部不改核心：
 
 ### D1 编排拓扑：真子代理 + 角色预设
 
-lead agent 按编排提示词依次 `startActivation` 启动角色子代理：`agentPreset` 选角色，`outputSchema` 定义该阶段的结构化产出，`delivery: 'caller'` 让编排方直接拿到结果。相邻阶段只交接结构化 JSON，不共享对话上下文。
+lead agent 按编排提示词依次 `startActivation` 启动角色子代理：`agentPreset` 选角色，`delivery: 'caller'` 让编排方直接拿到最终回复；`arxiv_delegate` 在任务中附上该角色的 JSON schema 并解析校验最终回复。相邻阶段只交接经过校验的结构化 JSON，不共享对话上下文。
 
 ```
 lead agent（编排提示词：流水线步骤、结束条件、返工规则、Config 值注入）
-   | 检索:  preset=arxiv-retriever,  outputSchema=论文列表
+   | 检索:  preset=arxiv-retriever,  校验 schema=论文列表
    |        └─ 调用 arxiv_search 工具（确定性代码）
-   | 分析:  逐篇 preset=arxiv-analyst, outputSchema=论文卡（串行 x N）
+   | 分析:  逐篇 preset=arxiv-analyst, 校验 schema=论文卡（串行 x N）
    |        └─ lead agent 将论文卡落盘 literature-review/<主题>/papers/<id>.json
-   | 综合:  preset=arxiv-synthesizer, outputSchema=综述草稿+矩阵
-   | 审校:  preset=arxiv-reviewer,  outputSchema=问题清单(阻断/非阻断)
+   | 综合:  preset=arxiv-synthesizer, 校验 schema=综述草稿+矩阵
+   | 审校:  preset=arxiv-reviewer,  校验 schema=问题清单(阻断/非阻断)
    |          ├─ 阻断 → 连同清单重跑综合或指定论文的分析（≤ maxRounds 轮）
    |          └─ 通过 → 落盘终稿+覆盖度报告
 ```
@@ -69,7 +69,7 @@ literature-review/<主题>/
   review-issues.json       # 审校问题清单（含非阻断遗留）
 ```
 
-写者约定：各阶段子代理保持纯返回（outputSchema），lead agent 是唯一落盘者，编排提示词要求「论文卡落盘后方可进入下一阶段」。完整性由审校兜底：论文数与文件数不符记为阻断问题。备选否决：纯会话内交接（上下文压力大、审计不便）；storage 服务（个人使用过度设计）。
+写者约定：各阶段子代理保持纯返回（JSON schema 校验），lead agent 是唯一落盘者，编排提示词要求「论文卡落盘后方可进入下一阶段」。完整性由审校兜底：论文数与文件数不符记为阻断问题。备选否决：纯会话内交接（上下文压力大、审计不便）；storage 服务（个人使用过度设计）。
 
 **执行分工（Accepted deviations / enforcement split）：** 时间预算（`timeBudgetMinutes`）与调用预算（`maxCalls`）在 `arxiv_delegate` 中硬强制执行：预算耗尽后工具以 `ARXIV_REVIEW_BUDGET_EXHAUSTED` 拒绝新的角色激活，并要求负责人停止并如实报告遗留问题。`maxPapers` 与 `maxRounds` 属内容级编排决策，保留在编排提示词层由负责人执行；角色代理同时禁用写文件、shell 与其他委托工具，以代码兜底单写者纪律。
 

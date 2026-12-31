@@ -23,12 +23,12 @@ class StubAgentPresets extends Service {
 
 async function contextWithSubagents(): Promise<Context> {
   const ctx = new Context()
-  await ctx.plugin(PersistedSessionDataService)
-  await ctx.plugin(SessionProjectionRegistry)
-  await ctx.plugin(SystemPrompt)
-  await ctx.plugin(ToolRuntime)
-  await ctx.plugin(NativeToolRegistry)
-  await ctx.plugin(StubAgentPresets)
+  await ctx.use(PersistedSessionDataService)
+  await ctx.use(SessionProjectionRegistry)
+  await ctx.use(SystemPrompt)
+  await ctx.use(ToolRuntime)
+  await ctx.use(NativeToolRegistry)
+  await ctx.use(StubAgentPresets)
   const subagents: Pick<SubagentRuntime, 'startActivation'> = {
     startActivation: async () => { throw new Error('unused') },
   }
@@ -97,7 +97,7 @@ describe('lead orchestration prompt', () => {
 describe('lead orchestration wiring', () => {
   it('registers arxiv_delegate and shows the budgeted orchestration prompt only to non-subagent sessions', async () => {
     const ctx = await contextWithSubagents()
-    await ctx.plugin(plugin, { maxPapers: 7, maxRounds: 2, timeBudgetMinutes: 45, maxCalls: 12 })
+    await ctx.use(plugin, { maxPapers: 7, maxRounds: 2, timeBudgetMinutes: 45, maxCalls: 12 })
 
     const tool = ctx.tools.get('arxiv_delegate')
     expect(tool).toBeDefined()
@@ -118,13 +118,13 @@ describe('lead orchestration wiring', () => {
 
   it('omits the orchestration prompt and delegate tool when subagents are not available', async () => {
     const ctx = new Context()
-    await ctx.plugin(PersistedSessionDataService)
-    await ctx.plugin(SessionProjectionRegistry)
-    await ctx.plugin(SystemPrompt)
-    await ctx.plugin(ToolRuntime)
-    await ctx.plugin(NativeToolRegistry)
-    await ctx.plugin(StubAgentPresets)
-    await ctx.plugin(plugin, {})
+    await ctx.use(PersistedSessionDataService)
+    await ctx.use(SessionProjectionRegistry)
+    await ctx.use(SystemPrompt)
+    await ctx.use(ToolRuntime)
+    await ctx.use(NativeToolRegistry)
+    await ctx.use(StubAgentPresets)
+    await ctx.use(plugin, {})
 
     expect(ctx.tools.get('arxiv_delegate')).toBeUndefined()
     const assembly = await ctx.systemPrompt.assemble({})

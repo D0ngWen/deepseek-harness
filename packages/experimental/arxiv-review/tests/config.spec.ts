@@ -45,11 +45,11 @@ class StubAgentPresets extends Service {
 
 async function contextWithTools(): Promise<Context> {
   const ctx = new Context()
-  await ctx.plugin(PersistedSessionDataService)
-  await ctx.plugin(SessionProjectionRegistry)
-  await ctx.plugin(SystemPrompt)
-  await ctx.plugin(ToolRuntime)
-  await ctx.plugin(StubAgentPresets)
+  await ctx.use(PersistedSessionDataService)
+  await ctx.use(SessionProjectionRegistry)
+  await ctx.use(SystemPrompt)
+  await ctx.use(ToolRuntime)
+  await ctx.use(StubAgentPresets)
   return ctx
 }
 
@@ -76,14 +76,14 @@ describe('arxiv-review configuration', () => {
     expect(plugin.Config({ subagentProvider: 'custom' })).toEqual({ ...defaults, subagentProvider: 'custom' })
 
     const ctx = await contextWithTools()
-    await expect(ctx.plugin(plugin, { maxPapers: 20 })).resolves.toBeDefined()
+    await expect(ctx.use(plugin, { maxPapers: 20 })).resolves.toBeDefined()
     await ctx.fiber.dispose()
   })
 
   it('rejects an empty subagentProvider at plugin load', async () => {
     expect(() => plugin.Config({ subagentProvider: '' })).toThrow('subagentProvider')
     const ctx = await contextWithTools()
-    const error = await ctx.plugin(plugin, { subagentProvider: '' }).then(() => undefined, (reason: unknown) => reason)
+    const error = await ctx.use(plugin, { subagentProvider: '' }).then(() => undefined, (reason: unknown) => reason)
     expect(error).toBeInstanceOf(Error)
     expect((error as Error).message).toContain('subagentProvider')
     await ctx.fiber.dispose()
@@ -93,7 +93,7 @@ describe('arxiv-review configuration', () => {
     const config: Config = { [field]: value }
     expect(() => plugin.Config(config)).toThrow(field)
     const ctx = await contextWithTools()
-    const error = await ctx.plugin(plugin, config).then(() => undefined, (reason: unknown) => reason)
+    const error = await ctx.use(plugin, config).then(() => undefined, (reason: unknown) => reason)
     expect(error).toBeInstanceOf(Error)
     expect((error as Error).message).toContain('invalid config:')
     expect((error as Error).message).toContain(field)

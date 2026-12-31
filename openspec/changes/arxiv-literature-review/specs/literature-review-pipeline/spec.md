@@ -13,7 +13,7 @@
 #### Scenario: profile 启动后预设可用
 
 - **WHEN** 以 `literature-review` profile 启动会话并请求一次综述
-- **THEN** lead agent 能以对应预设启动四个角色的子代理，且各角色子代理返回符合其 outputSchema 的 JSON
+- **THEN** lead agent 能以对应预设启动四个角色的子代理，且各角色子代理返回符合其角色输出 schema 的 JSON（由 `arxiv_delegate` 校验）
 
 ### Requirement: 阶段间结构化交接
 
@@ -22,7 +22,7 @@
 #### Scenario: 交接产物为结构化数据
 
 - **WHEN** 检索子代理完成工作
-- **THEN** 分析阶段收到的输入是符合检索 outputSchema 的 JSON 论文列表，而非检索会话的对话记录
+- **THEN** 分析阶段收到的输入是符合检索角色输出 schema 的 JSON 论文列表，而非检索会话的对话记录
 
 ### Requirement: 证据库落盘为工作区文件
 
