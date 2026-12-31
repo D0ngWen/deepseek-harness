@@ -11600,6 +11600,9 @@ importers:
       '@deepseek-ai/dsh-session-store':
         specifier: workspace:*
         version: link:../../core/session-store
+      '@deepseek-ai/dsh-subagent':
+        specifier: workspace:*
+        version: link:../../subagent/subagent
       '@deepseek-ai/dsh-system-prompt':
         specifier: workspace:*
         version: link:../../core/system-prompt

@@ -101,6 +101,28 @@ export interface PaperCard {
   researchGaps: string[]
 }
 
+/** One row of the theme-method-time matrix. */
+export interface ReviewMatrixRow {
+  /** Theme grouping related papers. */
+  theme: string
+  /** Method or approach shared by the papers. */
+  method: string
+  /** Publication period or year for the row. */
+  time: string
+  /** Versioned arXiv identifiers of papers in this theme-method-time cell. */
+  arxivIds: string[]
+}
+
+/** Review draft and theme-method-time matrix returned by the synthesizer role. */
+export interface ReviewDraft {
+  /** Review draft in Markdown with every argument bound to evidence. */
+  review: string
+  /** Theme-method-time matrix rows. */
+  matrix: ReviewMatrixRow[]
+  /** Claims the paper cards do not support. */
+  unsupportedClaims: string[]
+}
+
 /** Whether a review issue blocks acceptance or is recorded as a suggestion. */
 export type ReviewIssueSeverity = 'blocking' | 'non_blocking'
 

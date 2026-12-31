@@ -1,7 +1,7 @@
 import { assertObjectJsonSchema, validateJsonSchemaValue, type ObjectJsonSchema } from '@deepseek-ai/dsh-tools'
 import { describe, expect, it } from 'vitest'
-import { PAPER_CARD_SCHEMA, REVIEW_ISSUES_SCHEMA } from '../src/schemas.ts'
-import type { PaperCard, PaperEvidence, ReviewIssue, ReviewIssues } from '../src/types.ts'
+import { PAPER_CARD_SCHEMA, PAPER_LIST_SCHEMA, REVIEW_DRAFT_SCHEMA, REVIEW_ISSUES_SCHEMA } from '../src/schemas.ts'
+import type { PaperCard, PaperEvidence, ReviewDraft, ReviewIssue, ReviewIssues } from '../src/types.ts'
 
 const validEvidence: PaperEvidence = {
   location: 'abstract:sentence 2',
@@ -43,6 +43,57 @@ const validReviewIssues: ReviewIssues = {
 function violationsOf(schema: ObjectJsonSchema, value: unknown): string[] {
   return validateJsonSchemaValue(schema, value)
 }
+
+const validPaperList = {
+  papers: [{
+    arxivId: '2401.12345v2',
+    title: 'Multi-Agent Orchestration: A Survey',
+    abstract: 'We study multi-agent orchestration across heterogeneous tools.',
+    authors: ['Alice Zhang', 'Bob Li'],
+    published: '2024-01-22T17:53:59Z',
+    categories: ['cs.MA', 'cs.AI'],
+    doi: '10.1234/example.1234',
+  }],
+}
+
+const validReviewDraft: ReviewDraft = {
+  review: '# Review\n\nCentralized schedulers dominate (2401.12345v2, abstract:sentence 2).',
+  matrix: [{
+    theme: 'Orchestration architectures',
+    method: 'Survey and protocol comparison',
+    time: '2024',
+    arxivIds: ['2401.12345v2'],
+  }],
+  unsupportedClaims: [],
+}
+
+describe('paper list schema', () => {
+  it('is an object-rooted schema in the enforced subagent output subset', () => {
+    expect(() => { assertObjectJsonSchema(PAPER_LIST_SCHEMA) }).not.toThrow()
+  })
+
+  it('accepts a valid paper list and rejects a paper missing its abstract', () => {
+    expect(violationsOf(PAPER_LIST_SCHEMA, validPaperList)).toEqual([])
+    const { abstract: _abstract, ...withoutAbstract } = validPaperList.papers[0]!
+    expect(violationsOf(PAPER_LIST_SCHEMA, { papers: [withoutAbstract] })).toEqual([
+      'missing required property "value.papers[0].abstract"',
+    ])
+  })
+})
+
+describe('review draft schema', () => {
+  it('is an object-rooted schema in the enforced subagent output subset', () => {
+    expect(() => { assertObjectJsonSchema(REVIEW_DRAFT_SCHEMA) }).not.toThrow()
+  })
+
+  it('accepts a valid review draft and rejects a matrix row without arXiv IDs', () => {
+    expect(violationsOf(REVIEW_DRAFT_SCHEMA, validReviewDraft)).toEqual([])
+    const { arxivIds: _arxivIds, ...withoutArxivIds } = validReviewDraft.matrix[0]!
+    expect(violationsOf(REVIEW_DRAFT_SCHEMA, { ...validReviewDraft, matrix: [withoutArxivIds] })).toEqual([
+      'missing required property "value.matrix[0].arxivIds"',
+    ])
+  })
+})
 
 describe('paper card schema', () => {
   it('is an object-rooted schema in the enforced subagent output subset', () => {

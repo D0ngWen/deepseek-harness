@@ -466,7 +466,7 @@ export interface AppCastClientConfig {
 - `source`: [`packages/experimental/arxiv-review/src/index.ts`](../packages/experimental/arxiv-review/src/index.ts)
 
 ```ts config-catalog
-/** Plugin configuration: iteration limits and the time budget, validated at load. */
+/** Plugin configuration: iteration limits, time budget, and role provider, validated at load. */
 export interface Config {
   /** Maximum papers analyzed in one review (integer ≥ 1, default 5). */
   maxPapers?: number
@@ -474,6 +474,8 @@ export interface Config {
   maxRounds?: number
   /** Wall-clock budget for one review in minutes (positive finite number, default 30). */
   timeBudgetMinutes?: number
+  /** Registered subagent provider used for role agents (default `spawn`). */
+  subagentProvider?: string
 }
 ```
 <!-- END GENERATED config-catalog:@deepseek-ai/dsh-arxiv-review -->

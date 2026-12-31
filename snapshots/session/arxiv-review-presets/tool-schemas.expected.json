@@ -29,6 +29,37 @@
       }
     },
     {
+      "name": "arxiv_delegate",
+      "description": "Run one role of the arXiv literature review pipeline in its own context and return its structured result. The role does not share this conversation, so include all input data it needs in the task. Roles: retriever finds candidate papers; analyst produces one paper card; synthesizer produces the review draft and theme-method-time matrix; reviewer audits the review and returns blocking and non-blocking issues.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "role": {
+            "type": "string",
+            "description": "Pipeline role to run.",
+            "enum": [
+              "retriever",
+              "analyst",
+              "synthesizer",
+              "reviewer"
+            ]
+          },
+          "task": {
+            "type": "string",
+            "description": "Complete, self-contained task for the role, including every input it needs."
+          },
+          "label": {
+            "type": "string",
+            "description": "Optional short label for this role run, for display."
+          }
+        },
+        "required": [
+          "role",
+          "task"
+        ]
+      }
+    },
+    {
       "name": "arxiv_search",
       "description": "Search arXiv and return paper metadata: arXiv ID, title, abstract, authors, submission date, categories, and DOI when available. Duplicate versions of a paper are merged into its newest version, and at most limit papers are returned. A query with no matches returns an empty list with a message.",
       "parameters": {

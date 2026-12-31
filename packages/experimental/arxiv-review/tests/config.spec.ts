@@ -41,12 +41,22 @@ async function contextWithTools(): Promise<Context> {
 
 describe('arxiv-review configuration', () => {
   it('applies defaults and keeps them for fields the config does not set', async () => {
-    expect(plugin.Config({})).toEqual({ maxPapers: 5, maxRounds: 3, timeBudgetMinutes: 30 })
-    expect(plugin.Config({ maxPapers: 20 })).toEqual({ maxPapers: 20, maxRounds: 3, timeBudgetMinutes: 30 })
-    expect(plugin.Config({ timeBudgetMinutes: 0.5 })).toEqual({ maxPapers: 5, maxRounds: 3, timeBudgetMinutes: 0.5 })
+    expect(plugin.Config({})).toEqual({ maxPapers: 5, maxRounds: 3, timeBudgetMinutes: 30, subagentProvider: 'spawn' })
+    expect(plugin.Config({ maxPapers: 20 })).toEqual({ maxPapers: 20, maxRounds: 3, timeBudgetMinutes: 30, subagentProvider: 'spawn' })
+    expect(plugin.Config({ timeBudgetMinutes: 0.5 })).toEqual({ maxPapers: 5, maxRounds: 3, timeBudgetMinutes: 0.5, subagentProvider: 'spawn' })
+    expect(plugin.Config({ subagentProvider: 'custom' })).toEqual({ maxPapers: 5, maxRounds: 3, timeBudgetMinutes: 30, subagentProvider: 'custom' })
 
     const ctx = await contextWithTools()
     await expect(ctx.plugin(plugin, { maxPapers: 20 })).resolves.toBeDefined()
+    await ctx.fiber.dispose()
+  })
+
+  it('rejects an empty subagentProvider at plugin load', async () => {
+    expect(() => plugin.Config({ subagentProvider: '' })).toThrow('subagentProvider')
+    const ctx = await contextWithTools()
+    const error = await ctx.plugin(plugin, { subagentProvider: '' }).then(() => undefined, (reason: unknown) => reason)
+    expect(error).toBeInstanceOf(Error)
+    expect((error as Error).message).toContain('subagentProvider')
     await ctx.fiber.dispose()
   })
 

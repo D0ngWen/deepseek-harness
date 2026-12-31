@@ -1,0 +1,9 @@
+version: 1
+scenario: arxiv-review-pipeline
+profile: headless
+composition: arxiv-review-presets
+recording: authored
+header:
+  class: arxiv-review-presets
+  childSystemPrompts: [1, 2, 3, 4]
+  childToolSchemas: [1, 2, 3, 4]

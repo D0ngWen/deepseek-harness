@@ -1,6 +1,8 @@
 /** Role presets registered by the arxiv-review plugin. @module */
 
 import type { PresetDefinition } from '@deepseek-ai/dsh-agent-preset-registry'
+import type { ObjectJsonSchema } from '@deepseek-ai/dsh-tools'
+import { PAPER_CARD_SCHEMA, PAPER_LIST_SCHEMA, REVIEW_DRAFT_SCHEMA, REVIEW_ISSUES_SCHEMA } from './schemas.ts'
 
 /** Preset id of the arXiv retrieval role. */
 export const ARXIV_RETRIEVER_PRESET_ID = 'arxiv-retriever'
@@ -18,6 +20,27 @@ export const ARXIV_ROLE_PRESET_IDS = [
   ARXIV_SYNTHESIZER_PRESET_ID,
   ARXIV_REVIEWER_PRESET_ID,
 ] as const
+
+/** Model-facing role names used by the orchestration prompt and delegation tool. */
+export type ArxivRoleName = 'retriever' | 'analyst' | 'synthesizer' | 'reviewer'
+
+/** Preset id, role name, and structured-output schema for one pipeline role. */
+export interface ArxivRole {
+  /** Role name used in delegation calls and prompt text. */
+  readonly name: ArxivRoleName
+  /** Registered preset id that composes the role. */
+  readonly presetId: string
+  /** Structured output schema enforced for this role's result. */
+  readonly outputSchema: ObjectJsonSchema
+}
+
+/** The four pipeline roles in execution order with their presets and output schemas. */
+export const ARXIV_ROLES: readonly ArxivRole[] = [
+  { name: 'retriever', presetId: ARXIV_RETRIEVER_PRESET_ID, outputSchema: PAPER_LIST_SCHEMA },
+  { name: 'analyst', presetId: ARXIV_ANALYST_PRESET_ID, outputSchema: PAPER_CARD_SCHEMA },
+  { name: 'synthesizer', presetId: ARXIV_SYNTHESIZER_PRESET_ID, outputSchema: REVIEW_DRAFT_SCHEMA },
+  { name: 'reviewer', presetId: ARXIV_REVIEWER_PRESET_ID, outputSchema: REVIEW_ISSUES_SCHEMA },
+]
 
 /** System prompt of the arXiv retrieval role. */
 export const ARXIV_RETRIEVER_PROMPT = 'You are the retrieval role in an arXiv literature review. '

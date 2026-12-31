@@ -6,5 +6,4 @@ recording: authored
 header:
   class: arxiv-review-presets
   pin: true
-  systemPromptSource: text-turn
   childSystemPrompts: [1, 2, 3, 4]

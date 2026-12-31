@@ -1,6 +1,39 @@
-/** Structured-output JSON Schemas for paper cards and review issue lists. @module */
+/** Structured-output JSON Schemas for the four literature-review roles. @module */
 
 import type { JsonSchemaNode, ObjectJsonSchema } from '@deepseek-ai/dsh-tools'
+
+const PAPER_METADATA_SCHEMA: JsonSchemaNode = {
+  type: 'object',
+  additionalProperties: false,
+  properties: {
+    arxivId: { type: 'string', description: 'Versioned arXiv identifier, such as 2401.12345v2.' },
+    title: { type: 'string', description: 'Paper title.' },
+    abstract: { type: 'string', description: 'Paper abstract.' },
+    authors: { type: 'array', items: { type: 'string' }, description: 'Author names in feed order.' },
+    published: { type: 'string', description: 'Submission timestamp as returned by arXiv.' },
+    categories: { type: 'array', items: { type: 'string' }, description: 'arXiv category terms.' },
+    doi: { type: 'string', description: 'DOI when the paper declares one.' },
+  },
+  required: ['arxivId', 'title', 'abstract', 'authors', 'published', 'categories'],
+}
+
+/** Schema for the candidate paper list returned by the retriever role. */
+export const PAPER_LIST_SCHEMA: ObjectJsonSchema = {
+  type: 'object',
+  additionalProperties: false,
+  properties: {
+    papers: {
+      type: 'array',
+      items: PAPER_METADATA_SCHEMA,
+      description: 'Candidate papers that match the requested topic.',
+    },
+    message: {
+      type: 'string',
+      description: 'Optional note explaining why the list is empty.',
+    },
+  },
+  required: ['papers'],
+}
 
 const EVIDENCE_SCHEMA: JsonSchemaNode = {
   type: 'object',
@@ -115,6 +148,45 @@ const REVIEW_ISSUE_TARGET_SCHEMA: JsonSchemaNode = {
       required: ['stage'],
     },
   ],
+}
+
+const MATRIX_ROW_SCHEMA: JsonSchemaNode = {
+  type: 'object',
+  additionalProperties: false,
+  properties: {
+    theme: { type: 'string', description: 'Theme grouping related papers.' },
+    method: { type: 'string', description: 'Method or approach shared by the papers.' },
+    time: { type: 'string', description: 'Publication period or year for the row.' },
+    arxivIds: {
+      type: 'array',
+      items: { type: 'string' },
+      description: 'Versioned arXiv identifiers of papers in this theme-method-time cell.',
+    },
+  },
+  required: ['theme', 'method', 'time', 'arxivIds'],
+}
+
+/** Schema for the review draft and theme-method-time matrix returned by the synthesizer role. */
+export const REVIEW_DRAFT_SCHEMA: ObjectJsonSchema = {
+  type: 'object',
+  additionalProperties: false,
+  properties: {
+    review: {
+      type: 'string',
+      description: 'Review draft in Markdown; every argument binds arXiv IDs, evidence locations, quotes, extraction types, and confidence.',
+    },
+    matrix: {
+      type: 'array',
+      items: MATRIX_ROW_SCHEMA,
+      description: 'Theme-method-time matrix rows.',
+    },
+    unsupportedClaims: {
+      type: 'array',
+      items: { type: 'string' },
+      description: 'Claims the paper cards do not support; empty when every claim is supported.',
+    },
+  },
+  required: ['review', 'matrix', 'unsupportedClaims'],
 }
 
 /** Schema for the reviewer issue list persisted as `review-issues.json`. */
