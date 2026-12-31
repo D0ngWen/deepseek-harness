@@ -1,0 +1,22 @@
+{
+  "arxivId": "2401.00003v1",
+  "title": "Shared Memory for Cooperative Agents",
+  "researchQuestion": "What does \"Shared Memory for Cooperative Agents\" contribute to multi-agent orchestration?",
+  "method": "We propose and evaluate an approach described in 2401.00003v1.",
+  "data": "A synthetic benchmark of 200 agent episodes.",
+  "results": "The approach improves coordination on the reported benchmark.",
+  "limitations": "The evaluation uses synthetic tasks.",
+  "evidence": [
+    {
+      "location": "abstract:sentence 1",
+      "quote": "We study shared memory for cooperative agents for multi-agent systems.",
+      "extractionType": "direct_quote",
+      "confidence": 0.8,
+      "source": "abstract"
+    }
+  ],
+  "qualityScore": 7.2,
+  "researchGaps": [
+    "Validate on real-world multi-agent tasks."
+  ]
+}

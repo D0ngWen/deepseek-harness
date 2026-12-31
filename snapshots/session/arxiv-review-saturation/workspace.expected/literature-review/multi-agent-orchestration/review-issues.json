@@ -1,0 +1,12 @@
+{
+  "issues": [
+    {
+      "severity": "blocking",
+      "target": {
+        "stage": "analysis",
+        "arxivId": "2401.12345v2"
+      },
+      "description": "Add evidence for the survey coverage limitation."
+    }
+  ]
+}

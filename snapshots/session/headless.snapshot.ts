@@ -1011,6 +1011,122 @@ function verifyWorktreeCommit(cwd: string): void {
   expect(snapshotGit(checkout, ['status', '--porcelain=v1'])).toBe('')
 }
 
+/** Require the recorded arxiv literature-review pipeline behavior and persisted evidence files. */
+async function verifyArxivReview(scenarioName: string, logs: readonly SessionLog[], cwd: string): Promise<void> {
+  const events = parseSessionLog(logs[0]!.content)
+  const calls = events.flatMap(event => event.type === 'tool/call' ? [event.data] : [])
+  const delegates = calls.flatMap(call => call.name === 'arxiv_delegate'
+    ? [JSON.parse(call.arguments) as { role: string; task: string }] : [])
+  const roles = delegates.map(delegate => delegate.role)
+  const writes = calls.flatMap(call => call.name === 'write'
+    ? [JSON.parse(call.arguments) as { file_path: string }] : [])
+  const finalText = finalTextFromSession(logs[0]!.content)
+  const childPresets = logs.slice(1).map(log => log.header.agentPreset)
+  const childToolCalls = logs.slice(1).map(log => parseSessionLog(log.content)
+    .flatMap(event => event.type === 'tool/call' ? [event.data.name] : []))
+
+  switch (scenarioName) {
+    case 'arxiv-review-presets': {
+      expect(roles).toEqual(['retriever', 'analyst', 'synthesizer', 'reviewer'])
+      expect(childPresets).toEqual(['arxiv-retriever', 'arxiv-analyst', 'arxiv-synthesizer', 'arxiv-reviewer'])
+      expect(finalText).toContain('ALL_ROLES_DONE')
+      return
+    }
+    case 'arxiv-review-pipeline': {
+      expect(roles).toEqual(['retriever', 'analyst', 'synthesizer', 'reviewer'])
+      expect(childPresets).toEqual(['arxiv-retriever', 'arxiv-analyst', 'arxiv-synthesizer', 'arxiv-reviewer'])
+      expect(finalText).toContain('Review passed: yes')
+      expect(finalText).toContain('Non-blocking issues: Consider grouping future work under a separate theme.')
+      const base = 'literature-review/multi-agent-orchestration'
+      expect(writes.map(write => write.file_path)).toEqual([
+        `${base}/papers/2401.12345v2.json`, `${base}/matrix.json`, `${base}/review.md`,
+        `${base}/evidence-report.json`, `${base}/review-issues.json`,
+      ])
+      const card = JSON.parse(await readFile(join(cwd, base, 'papers/2401.12345v2.json'), 'utf8')) as { evidence: { source: string }[] }
+      expect(card.evidence[0]?.source).toBe('abstract')
+      const report = JSON.parse(await readFile(join(cwd, base, 'evidence-report.json'), 'utf8')) as { unsupportedClaims: string[] }
+      expect(report.unsupportedClaims).toEqual(['Decentralized orchestration always outperforms centralized schedulers.'])
+      return
+    }
+    case 'arxiv-review-paper-limit': {
+      expect(roles).toEqual(['retriever', 'analyst', 'analyst', 'analyst', 'analyst', 'analyst', 'synthesizer', 'reviewer'])
+      expect(childPresets).toEqual(['arxiv-retriever', 'arxiv-analyst', 'arxiv-analyst', 'arxiv-analyst', 'arxiv-analyst', 'arxiv-analyst', 'arxiv-synthesizer', 'arxiv-reviewer'])
+      expect(finalText).toContain('analyzed 5 of 12 candidate papers')
+      expect(finalText).toContain('Uncovered candidates (7): 2401.00006v1, 2401.00007v1, 2401.00008v1, 2401.00009v1, 2401.00010v1, 2401.00011v1, 2401.00012v1')
+      expect(finalText).toContain('Review passed: yes')
+      expect((await readdir(join(cwd, 'literature-review/multi-agent-orchestration/papers'))).sort()).toEqual([
+        '2401.00001v1.json', '2401.00002v1.json', '2401.00003v1.json', '2401.00004v1.json', '2401.00005v1.json',
+      ])
+      return
+    }
+    case 'arxiv-review-rework': {
+      expect(roles).toEqual(['retriever', 'analyst', 'analyst', 'synthesizer', 'reviewer', 'analyst', 'reviewer'])
+      expect(childPresets).toEqual(['arxiv-retriever', 'arxiv-analyst', 'arxiv-analyst', 'arxiv-synthesizer', 'arxiv-reviewer', 'arxiv-analyst', 'arxiv-reviewer'])
+      const analysts = delegates.filter(delegate => delegate.role === 'analyst')
+      expect(analysts.filter(delegate => delegate.task.includes('2401.12345v2'))).toHaveLength(2)
+      expect(analysts.filter(delegate => delegate.task.includes('2402.23456v1'))).toHaveLength(1)
+      expect(analysts[2]?.task).toContain('Add an explicit evidence entry for the survey scope limitation.')
+      expect(finalText).toContain('Review passed: yes')
+      expect(finalText).toContain('Non-blocking issues: Clarify the publication trend sentence.')
+      const card = JSON.parse(await readFile(join(cwd, 'literature-review/agent-coordination/papers/2401.12345v2.json'), 'utf8')) as { evidence: unknown[] }
+      expect(card.evidence).toHaveLength(2)
+      const issues = JSON.parse(await readFile(join(cwd, 'literature-review/agent-coordination/review-issues.json'), 'utf8')) as { issues: { severity: string }[] }
+      expect(issues.issues.map(issue => issue.severity)).toEqual(['non_blocking'])
+      return
+    }
+    case 'arxiv-review-rounds-exhausted': {
+      expect(roles).toEqual(['retriever', 'analyst', ...Array.from({ length: 4 }, () => ['synthesizer', 'reviewer'] as const).flat()])
+      expect(finalText).toContain('after 3 rework rounds')
+      expect(finalText).toContain('Review passed: no')
+      expect(finalText).toContain('Remaining blocking issues: Add a citation binding for the centralized scheduler claim.')
+      const issues = JSON.parse(await readFile(join(cwd, 'literature-review/multi-agent-orchestration/review-issues.json'), 'utf8')) as { issues: { severity: string; description: string }[] }
+      expect(issues.issues).toEqual([expect.objectContaining({
+        severity: 'blocking',
+        description: 'Add a citation binding for the centralized scheduler claim.',
+      })])
+      return
+    }
+    case 'arxiv-review-saturation': {
+      expect(roles).toEqual(['retriever', 'analyst', 'synthesizer', 'reviewer', 'analyst', 'reviewer'])
+      expect(finalText).toContain('evidence is saturated')
+      expect(finalText).toContain('Review passed: no')
+      expect(finalText).toContain('Remaining blocking issues: Add evidence for the survey coverage limitation.')
+      const card = JSON.parse(await readFile(join(cwd, 'literature-review/multi-agent-orchestration/papers/2401.12345v2.json'), 'utf8')) as { evidence: unknown[] }
+      expect(card.evidence).toHaveLength(1)
+      return
+    }
+    case 'arxiv-review-budget-exhausted': {
+      expect(roles).toEqual(['retriever', 'analyst', 'synthesizer', 'reviewer'])
+      expect(finalText).toContain('30-minute budget is exhausted')
+      expect(finalText).toContain('Review passed: no')
+      expect(finalText).toContain('Remaining blocking issues: Bind the orchestration trend claim to evidence.')
+      return
+    }
+    case 'arxiv-review-synthesis-interrupted': {
+      expect(roles).toEqual(['retriever', 'analyst', 'synthesizer'])
+      expect(childPresets).toEqual(['arxiv-retriever', 'arxiv-analyst', 'arxiv-synthesizer'])
+      expect(childToolCalls[2]).toEqual([])
+      const synthesizerCall = calls.find(call => call.name === 'arxiv_delegate'
+        && (JSON.parse(call.arguments) as { role: string }).role === 'synthesizer')
+      const result = events.find(event => event.type === 'tool/result'
+        && event.data.message.toolCallId === synthesizerCall?.callId)
+      expect(result?.type).toBe('tool/result')
+      if (result?.type === 'tool/result') {
+        expect(result.data.message.isError).toBe(true)
+        expect(result.data.message.content.flatMap(block => block.type === 'text' ? [block.text] : []).join(''))
+          .toContain('role output is not valid JSON')
+      }
+      expect(finalText).toContain('Pipeline interrupted during synthesis')
+      expect(finalText).toContain('Review passed: no')
+      expect(existsSync(join(cwd, 'literature-review/multi-agent-orchestration/papers/2401.12345v2.json'))).toBe(true)
+      expect(existsSync(join(cwd, 'literature-review/multi-agent-orchestration/review.md'))).toBe(false)
+      return
+    }
+    default:
+      throw new Error(`unknown arXiv review snapshot scenario "${scenarioName}"`)
+  }
+}
+
 /** Exercise provider-cwd adoption through the shipped launcher without normalizing away the observation. */
 async function verifyProviderCwdResume(
   scenario: HeadlessScenario,
@@ -1572,6 +1688,7 @@ describe('headless recorded-session snapshots', () => {
           },
           inspect: async (cwd) => {
             actualLogs = await persistedSessions(cwd, task)
+            if (scenario.name.startsWith('arxiv-review-')) await verifyArxivReview(scenario.name, actualLogs, cwd)
             if (scenario.name === 'empty-response-retry-current') {
               const events = parseSessionLog(actualLogs[0]!.content)
               expect(events.filter(event => event.type === 'assistant/attempt' || event.type === 'llm/retry'

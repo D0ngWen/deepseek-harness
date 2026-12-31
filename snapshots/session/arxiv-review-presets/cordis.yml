@@ -1,0 +1,3 @@
+- insert:
+    - id: arxiv-review
+      name: '@deepseek-ai/dsh-arxiv-review'

@@ -29,6 +29,9 @@ export const PROFILE_TEMPLATES = {
   'cua-mcp': {
     bundles: ['@deepseek-ai/dsh-cua-mcp'],
   },
+  'literature-review': {
+    bundles: ['@deepseek-ai/dsh-base', '@deepseek-ai/dsh-headless'],
+  },
 } as const satisfies Record<string, ProfileTemplate>
 
 /**

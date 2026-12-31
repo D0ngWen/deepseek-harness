@@ -122,7 +122,7 @@ Examples:
 <a id="dsh-headless"></a>
 ## `dsh headless`
 
-Invocations: `dsh headless --help`, `dsh --profile headless --help`
+Invocations: `dsh headless --help`, `dsh --profile headless --help`, `dsh literature-review --help`, `dsh --profile literature-review --help`
 
 ```text
 Usage: dsh --profile headless [options] [task...]

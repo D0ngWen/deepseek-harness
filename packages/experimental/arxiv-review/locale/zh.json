@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "arXiv 文献综述",
+    "description": "运行多 agent 的 arXiv 文献综述流水线，并生成可追溯的证据文件。"
+  }
+}

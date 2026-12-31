@@ -446,6 +446,35 @@ export interface AppCastClientConfig {
 ```
 <!-- END GENERATED config-catalog:@deepseek-ai/dsh-app-cast -->
 
+<!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-arxiv-review -->
+<a id="deepseek-aidsh-arxiv-review"></a>
+
+## `@deepseek-ai/dsh-arxiv-review`
+
+- `inject`: `tools` · `agentPresets`
+- `source`: [`packages/experimental/arxiv-review/src/index.ts`](../packages/experimental/arxiv-review/src/index.ts)
+
+```ts config-catalog
+/** Plugin configuration: iteration limits, budgets, retrieval limits, and role provider, validated at load. */
+export interface Config {
+  /** Maximum papers analyzed in one review (integer ≥ 1, default 5). */
+  maxPapers?: number
+  /** Maximum rework rounds after review findings (integer ≥ 1, default 3). */
+  maxRounds?: number
+  /** Maximum `arxiv_delegate` activations per parent review session (integer ≥ 1, default 40). */
+  maxCalls?: number
+  /** Wall-clock budget for one review in minutes, measured from the first delegation (positive finite number, default 30). */
+  timeBudgetMinutes?: number
+  /** Timeout for one arXiv API request in seconds (positive finite number, default 30). */
+  requestTimeoutSeconds?: number
+  /** Largest accepted `arxiv_search` limit (integer ≥ 1, default 50). */
+  maxSearchLimit?: number
+  /** Registered subagent provider used for role agents (default `spawn`). */
+  subagentProvider?: string
+}
+```
+<!-- END GENERATED config-catalog:@deepseek-ai/dsh-arxiv-review -->
+
 <!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-attachment-local -->
 <a id="deepseek-aidsh-attachment-local"></a>
 

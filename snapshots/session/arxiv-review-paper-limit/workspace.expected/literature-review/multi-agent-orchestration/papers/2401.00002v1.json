@@ -1,0 +1,22 @@
+{
+  "arxivId": "2401.00002v1",
+  "title": "Centralized and Decentralized Agent Schedulers",
+  "researchQuestion": "What does \"Centralized and Decentralized Agent Schedulers\" contribute to multi-agent orchestration?",
+  "method": "We propose and evaluate an approach described in 2401.00002v1.",
+  "data": "A synthetic benchmark of 200 agent episodes.",
+  "results": "The approach improves coordination on the reported benchmark.",
+  "limitations": "The evaluation uses synthetic tasks.",
+  "evidence": [
+    {
+      "location": "abstract:sentence 1",
+      "quote": "We study centralized and decentralized agent schedulers for multi-agent systems.",
+      "extractionType": "direct_quote",
+      "confidence": 0.8,
+      "source": "abstract"
+    }
+  ],
+  "qualityScore": 7.1,
+  "researchGaps": [
+    "Validate on real-world multi-agent tasks."
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "issues": [
+    {
+      "severity": "blocking",
+      "target": {
+        "stage": "synthesis"
+      },
+      "description": "Bind the orchestration trend claim to evidence."
+    }
+  ]
+}

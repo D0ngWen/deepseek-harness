@@ -1,0 +1,22 @@
+{
+  "arxivId": "2401.00001v1",
+  "title": "Orchestrating Multi-Agent Tool Use",
+  "researchQuestion": "What does \"Orchestrating Multi-Agent Tool Use\" contribute to multi-agent orchestration?",
+  "method": "We propose and evaluate an approach described in 2401.00001v1.",
+  "data": "A synthetic benchmark of 200 agent episodes.",
+  "results": "The approach improves coordination on the reported benchmark.",
+  "limitations": "The evaluation uses synthetic tasks.",
+  "evidence": [
+    {
+      "location": "abstract:sentence 1",
+      "quote": "We study orchestrating multi-agent tool use for multi-agent systems.",
+      "extractionType": "direct_quote",
+      "confidence": 0.8,
+      "source": "abstract"
+    }
+  ],
+  "qualityScore": 7,
+  "researchGaps": [
+    "Validate on real-world multi-agent tasks."
+  ]
+}

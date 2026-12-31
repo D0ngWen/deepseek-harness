@@ -1,0 +1,11 @@
+{
+  "issues": [
+    {
+      "severity": "blocking",
+      "target": {
+        "stage": "synthesis"
+      },
+      "description": "Add a citation binding for the centralized scheduler claim."
+    }
+  ]
+}
