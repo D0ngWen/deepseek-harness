@@ -9,7 +9,7 @@ kind: "package-reference"
 
 ## 概述
 
-`@deepseek-ai/dsh-arxiv-review` 是多 agent arXiv 文献综述流水线的实验插件包。当前包注册 `arxiv-review` Cordis 插件及空配置；`arxiv_search` 工具、角色预设、编排提示词和工作区证据文件将在后续变更中加入。[实验包分组](../README.zh.md)列出了本包。
+`@deepseek-ai/dsh-arxiv-review` 是多 agent arXiv 文献综述流水线的实验插件包。当前包注册 `arxiv-review` Cordis 插件及其校验后的迭代与时间预算配置；`arxiv_search` 工具、角色预设、编排提示词和工作区证据文件将在后续变更中加入。[实验包分组](../README.zh.md)列出了本包。
 
 ## 目录
 
@@ -31,7 +31,7 @@ kind: "package-reference"
   name: '@deepseek-ai/dsh-arxiv-review'
 ```
 
-插件目前不接受配置字段，也不注册工具、预设或提示词。
+插件接受三个校验字段：`maxPapers`（整数 ≥ 1，默认 5）、`maxRounds`（整数 ≥ 1，默认 3）与 `timeBudgetMinutes`（正数，默认 30）。非法取值会使插件加载失败，并报错指明该字段。插件目前不注册工具、预设或提示词。
 
 -----
 
@@ -41,7 +41,7 @@ kind: "package-reference"
 <details>
 <summary>实现细节——点击展开</summary>
 
-[`src/index.ts`](src/index.ts) 导出函数插件的 `name`、空 `inject`、空 `Config` schema 与空操作 `apply`。
+[`src/index.ts`](src/index.ts) 导出函数插件的 `name`、空 `inject`、包含 `maxPapers`、`maxRounds` 与 `timeBudgetMinutes` 的 `Config` schema，以及空操作 `apply`。
 
 </details>
 
@@ -60,7 +60,7 @@ kind: "package-reference"
 
 <a id="known-limitations-and-deferred-work"></a>
 
-- **仅脚手架** — 包只注册了空配置的插件；arXiv 检索工具、角色预设、编排提示词和证据文件尚未实现。
+- **仅脚手架** — 包只注册了带校验迭代与时间预算配置的插件；arXiv 检索工具、角色预设、编排提示词和证据文件尚未实现。
 
 <a id="dev-note"></a>
 ### 开发备注

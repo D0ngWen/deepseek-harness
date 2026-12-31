@@ -457,6 +457,26 @@ export interface AppCastClientConfig {
 ```
 <!-- END GENERATED config-catalog:@deepseek-ai/dsh-app-cast -->
 
+<!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-arxiv-review -->
+<a id="deepseek-aidsh-arxiv-review"></a>
+
+## `@deepseek-ai/dsh-arxiv-review`
+
+- `source`: [`packages/experimental/arxiv-review/src/index.ts`](../packages/experimental/arxiv-review/src/index.ts)
+
+```ts config-catalog
+/** Plugin configuration: iteration limits and the time budget, validated at load. */
+export interface Config {
+  /** Maximum papers analyzed in one review (integer ≥ 1, default 5). */
+  maxPapers?: number
+  /** Maximum rework rounds after review findings (integer ≥ 1, default 3). */
+  maxRounds?: number
+  /** Wall-clock budget for one review in minutes (positive finite number, default 30). */
+  timeBudgetMinutes?: number
+}
+```
+<!-- END GENERATED config-catalog:@deepseek-ai/dsh-arxiv-review -->
+
 <!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-attachment-local -->
 <a id="deepseek-aidsh-attachment-local"></a>
 

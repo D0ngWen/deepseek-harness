@@ -9,7 +9,7 @@ English | [中文](README.zh.md)
 
 ## Summary
 
-`@deepseek-ai/dsh-arxiv-review` is the experimental plugin package for a multi-agent arXiv literature review pipeline. The current package registers the `arxiv-review` Cordis plugin with an empty configuration; the `arxiv_search` tool, role presets, orchestration prompt, and workspace evidence files arrive in later changes. The [experimental package group](../README.md) lists this package.
+`@deepseek-ai/dsh-arxiv-review` is the experimental plugin package for a multi-agent arXiv literature review pipeline. The current package registers the `arxiv-review` Cordis plugin with validated iteration and time-budget configuration; the `arxiv_search` tool, role presets, orchestration prompt, and workspace evidence files arrive in later changes. The [experimental package group](../README.md) lists this package.
 
 ## Table of Contents
 
@@ -31,7 +31,7 @@ Mount the plugin as a `cordis.yml` row:
   name: '@deepseek-ai/dsh-arxiv-review'
 ```
 
-The plugin accepts no configuration fields yet and registers no tools, presets, or prompts.
+The plugin accepts three validated configuration fields: `maxPapers` (integer ≥ 1, default 5), `maxRounds` (integer ≥ 1, default 3), and `timeBudgetMinutes` (positive number, default 30). An invalid value fails plugin load with a validation error naming the field. The plugin registers no tools, presets, or prompts yet.
 
 -----
 
@@ -41,7 +41,7 @@ The plugin accepts no configuration fields yet and registers no tools, presets, 
 <details>
 <summary>Implementation internals — click to expand</summary>
 
-[`src/index.ts`](src/index.ts) exports the function plugin `name`, empty `inject`, empty `Config` schema, and no-op `apply`.
+[`src/index.ts`](src/index.ts) exports the function plugin `name`, empty `inject`, the `Config` schema for `maxPapers`, `maxRounds`, and `timeBudgetMinutes`, and no-op `apply`.
 
 </details>
 
@@ -60,7 +60,7 @@ None; the plugin does not modify model requests.
 
 <a id="known-limitations-and-deferred-work"></a>
 
-- **Scaffold only** — the package registers the plugin with an empty configuration; the arXiv search tool, role presets, orchestration prompt, and evidence files are not implemented yet.
+- **Scaffold only** — the package registers the plugin with validated iteration and time-budget configuration; the arXiv search tool, role presets, orchestration prompt, and evidence files are not implemented yet.
 
 <a id="dev-note"></a>
 ### Dev Note
