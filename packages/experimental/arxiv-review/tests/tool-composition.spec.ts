@@ -15,9 +15,11 @@ import { Context } from '@deepseek-ai/cordis'
 import Loader, { type ModuleLoaderV2 } from '@deepseek-ai/cordis-plugin-loader'
 import Include from '@deepseek-ai/cordis-plugin-include'
 import AgentRegistry from '@deepseek-ai/dsh-agent'
+import AgentPresets from '@deepseek-ai/dsh-agent-preset-registry'
 import AgentLoop from '@deepseek-ai/dsh-agent-loop'
 import { brandString } from '@deepseek-ai/dsh-brand'
 import LlmRuntime, { createUserMessage } from '@deepseek-ai/dsh-llm'
+import * as Persona from '@deepseek-ai/dsh-persona'
 import type { SessionEvent, SessionId } from '@deepseek-ai/dsh-session'
 import SessionStore from '@deepseek-ai/dsh-session-store'
 import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
@@ -66,10 +68,12 @@ async function bootComposition(script: ConstructorParameters<typeof MockAdapter>
     ['@deepseek-ai/dsh-tools', ToolRuntime],
     ['@deepseek-ai/dsh-tool-registry-native', NativeToolRegistry],
     ['@deepseek-ai/dsh-agent', AgentRegistry],
+    ['@deepseek-ai/dsh-agent-preset-registry', AgentPresets],
     ['@deepseek-ai/dsh-agent-loop', AgentLoop],
+    ['@deepseek-ai/dsh-persona', Persona],
     ['@deepseek-ai/dsh-arxiv-review', ArxivReview],
   ])
-  await writeFile(configPath, [...modules.keys()].map(name => `- name: '${name}'`).join('\n') + '\n')
+  await writeFile(configPath, [...modules.keys()].filter(name => name !== '@deepseek-ai/dsh-persona').map(name => `- name: '${name}'`).join('\n') + '\n')
 
   const requests: string[] = []
   vi.stubGlobal('fetch', async (input: string | URL | Request) => {

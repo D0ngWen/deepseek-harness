@@ -1,13 +1,15 @@
 /** Multi-agent arXiv literature review pipeline plugin. */
 
 import type { Context } from '@deepseek-ai/cordis'
+import type {} from '@deepseek-ai/dsh-agent-preset-registry'
 import z from '@deepseek-ai/schemastery'
+import { ARXIV_ROLE_PRESETS } from './presets.ts'
 import { createArxivSearchTool } from './tool.ts'
 
 /** Cordis plugin name. */
 export const name = 'arxiv-review'
 /** Services this plugin requires. */
-export const inject = ['tools']
+export const inject = ['tools', 'agentPresets']
 
 /** Plugin configuration: iteration limits and the time budget, validated at load. */
 export interface Config {
@@ -32,10 +34,29 @@ export const Config: z<Config> = z.object({
 })
 
 /**
- * Mount the plugin and register the `arxiv_search` tool; the Loader validates the configuration against {@link Config} first.
- * @param ctx - plugin context providing the tool registry.
+ * Mount the plugin, register the `arxiv_search` tool, and register the four role presets; the Loader validates
+ * the configuration against {@link Config} first.
+ * @param ctx - plugin context providing the tool registry and preset registry.
  * @param _config - validated plugin configuration.
+ * @returns Async disposer that unregisters the role presets.
  */
-export function apply(ctx: Context, _config: Config): void {
+export async function apply(ctx: Context, _config: Config): Promise<() => Promise<void>> {
   ctx.tools.register(createArxivSearchTool())
+  const disposers: Array<() => Promise<void>> = []
+  const disposeAll = async (): Promise<void> => {
+    const results = await Promise.allSettled(disposers.reverse().map(dispose => dispose()))
+    const failure = results.find(result => result.status === 'rejected')
+    if (failure?.status === 'rejected') throw failure.reason
+  }
+  try {
+    for (const preset of ARXIV_ROLE_PRESETS) {
+      disposers.push(await ctx.agentPresets.register(preset))
+    }
+  } catch (error) {
+    await disposeAll().catch((rollbackError: unknown) => {
+      ctx.logger.warn(`arxiv-review: preset rollback failed: ${String(rollbackError)}`)
+    })
+    throw error
+  }
+  return disposeAll
 }

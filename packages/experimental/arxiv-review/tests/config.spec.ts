@@ -1,4 +1,4 @@
-import { Context } from '@deepseek-ai/cordis'
+import { Context, Service } from '@deepseek-ai/cordis'
 import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
 import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
 import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
@@ -21,12 +21,21 @@ const invalidValues: [keyof Config, number][] = [
   ['timeBudgetMinutes', Number.POSITIVE_INFINITY],
 ]
 
+class StubAgentPresets extends Service {
+  constructor(ctx: Context) { super(ctx, 'agentPresets') }
+
+  async register(): Promise<() => Promise<void>> {
+    return async () => {}
+  }
+}
+
 async function contextWithTools(): Promise<Context> {
   const ctx = new Context()
   await ctx.plugin(PersistedSessionDataService)
   await ctx.plugin(SessionProjectionRegistry)
   await ctx.plugin(SystemPrompt)
   await ctx.plugin(ToolRuntime)
+  await ctx.plugin(StubAgentPresets)
   return ctx
 }
 

@@ -1,0 +1,10 @@
+version: 1
+scenario: arxiv-review-presets
+profile: headless
+composition: arxiv-review-presets
+recording: authored
+header:
+  class: arxiv-review-presets
+  pin: true
+  systemPromptSource: text-turn
+  childSystemPrompts: [1, 2, 3, 4]

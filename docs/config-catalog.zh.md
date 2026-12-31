@@ -464,6 +464,7 @@ export interface AppCastClientConfig {
 
 ## `@deepseek-ai/dsh-arxiv-review`
 
+- `inject`: `tools` · `agentPresets`
 - `source`: [`packages/experimental/arxiv-review/src/index.ts`](../packages/experimental/arxiv-review/src/index.ts)
 
 ```ts config-catalog
