@@ -21,7 +21,10 @@ function requestCancellation(caller: AbortSignal | undefined, timeoutMs: number 
   let timedOut = false
   const timer = setTimeout(() => {
     timedOut = true
-    controller.abort(new Error(`arXiv API request timed out after ${timeoutMs / 1000} seconds`))
+    controller.abort(new ArxivReviewError(
+      `arXiv API request timed out after ${timeoutMs / 1000} seconds`,
+      'ARXIV_REVIEW_NETWORK_FAILED',
+    ))
   }, timeoutMs)
   const onCallerAbort = (): void => { controller.abort(caller?.reason) }
   if (caller !== undefined) {
