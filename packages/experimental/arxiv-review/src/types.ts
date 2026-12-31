@@ -1,4 +1,4 @@
-/** Shared types for deterministic arXiv retrieval. @module */
+/** Shared types for arXiv retrieval, paper cards, and review issues. @module */
 
 /** Inclusive submission-date bounds in `YYYY-MM-DD` format. */
 export interface ArxivDateRange {
@@ -55,4 +55,72 @@ export interface SearchArxivOptions {
   fetch?: FetchLike
   /** Cancels the in-flight request; abort failures propagate unchanged. */
   signal?: AbortSignal
+}
+
+/** Source depth of one piece of paper evidence. */
+export type EvidenceSource = 'abstract' | 'fulltext'
+
+/** How an evidence quote relates to the claim it supports. */
+export type EvidenceExtractionType = 'direct_quote' | 'inference'
+
+/** One traceable evidence entry in a paper card. */
+export interface PaperEvidence {
+  /** Where the evidence appears, such as `abstract` or `abstract:sentence 2`. */
+  location: string
+  /** Verbatim excerpt from the paper that supports the claim. */
+  quote: string
+  /** Whether the quote states the claim directly or supports an inference. */
+  extractionType: EvidenceExtractionType
+  /** Confidence that the evidence supports the claim, from 0 to 1. */
+  confidence: number
+  /** Source depth the evidence came from; v1 analysis uses `abstract`. */
+  source: EvidenceSource
+}
+
+/** Structured analysis result for one paper, persisted as `papers/<arXiv ID>.json`. */
+export interface PaperCard {
+  /** Versioned arXiv identifier of the analyzed paper. */
+  arxivId: string
+  /** Paper title. */
+  title: string
+  /** Research question the paper addresses. */
+  researchQuestion: string
+  /** Methods the paper uses. */
+  method: string
+  /** Data the paper uses or produces. */
+  data: string
+  /** Main results the paper reports. */
+  results: string
+  /** Limitations the paper states or the analysis identifies. */
+  limitations: string
+  /** Evidence entries supporting the card, each traceable to the paper. */
+  evidence: PaperEvidence[]
+  /** Overall quality score from 0 (lowest) to 10 (highest). */
+  qualityScore: number
+  /** Open research gaps and future directions the paper marks. */
+  researchGaps: string[]
+}
+
+/** Whether a review issue blocks acceptance or is recorded as a suggestion. */
+export type ReviewIssueSeverity = 'blocking' | 'non_blocking'
+
+/** Pipeline stage that must address one review issue. */
+export type ReviewIssueTarget =
+  | { stage: 'analysis'; arxivId: string }
+  | { stage: 'synthesis' }
+
+/** One finding from the reviewer. */
+export interface ReviewIssue {
+  /** Whether the issue blocks acceptance or is recorded as a suggestion. */
+  severity: ReviewIssueSeverity
+  /** Stage that must address the issue; analysis issues name the affected paper. */
+  target: ReviewIssueTarget
+  /** Problem found and the correction the rework must make. */
+  description: string
+}
+
+/** Reviewer output persisted as `review-issues.json`. */
+export interface ReviewIssues {
+  /** All issues found in one review pass, blocking and non-blocking. */
+  issues: ReviewIssue[]
 }
