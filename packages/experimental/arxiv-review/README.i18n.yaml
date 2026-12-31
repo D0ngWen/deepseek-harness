@@ -15,8 +15,11 @@
   en: 76368b6b1da79c80
   zh: 52384aee991ac542
 /deepseek-ai-dsh-arxiv-review/use-this-package:
-  en: 9974b5a67af1f039
-  zh: 6be0032c04704b91
+  en: 3f234aec9986ed76
+  zh: 4edad98bd9ffb518
+/deepseek-ai-dsh-arxiv-review/use-this-package/configuration:
+  en: acd0cb758994c17c
+  zh: a8234fe807e3667f
 /deepseek-ai-dsh-arxiv-review/use-this-package/using-arxiv-search:
   en: 3daedb4bf8c15428
   zh: 1beeb091b2e09350
@@ -78,8 +81,8 @@
   en: ae7a5e9c2643948b
   zh: 510f38307d83a70a
 /deepseek-ai-dsh-arxiv-review/known-limitations-and-deferred-work:
-  en: d85c3295a49d8b91
-  zh: c45ffebdc229310b
+  en: 1d63017edc2be2a0
+  zh: 373184e50fa908f2
 /deepseek-ai-dsh-arxiv-review/known-limitations-and-deferred-work/dev-note:
   en: e67f633dc6fe7773
   zh: e88aeb617ffb74ea

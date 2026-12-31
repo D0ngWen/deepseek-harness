@@ -30,14 +30,29 @@ Install the package as a layer of the shipped `literature-review` profile:
 dsh plugin --profile literature-review add ./packages/experimental/arxiv-review
 ```
 
-The first command initializes `literature-review` from its template (`@deepseek-ai/dsh-base` and `@deepseek-ai/dsh-headless`) and adds `@deepseek-ai/dsh-arxiv-review` to `dsh.profile.bundles` because the package declares `dsh.bundle.patch`. You can also mount the plugin directly as a `cordis.yml` row:
+The command initializes `literature-review` from its template (`@deepseek-ai/dsh-base` and `@deepseek-ai/dsh-headless`) and adds `@deepseek-ai/dsh-arxiv-review` to `dsh.profile.bundles` because the package declares `dsh.bundle.patch`. Run one review task with the profile:
+
+```sh
+dsh --profile literature-review "Review recent work on multi-agent orchestration"
+```
+
+The profile runs headless and exits after the task; the lead agent writes the evidence directory under `literature-review/<topic>/` in the working directory. You can also mount the plugin directly as a `cordis.yml` row:
 
 ```yaml
 - id: arxiv-review
   name: '@deepseek-ai/dsh-arxiv-review'
 ```
 
-The plugin accepts four validated configuration fields: `maxPapers` (integer ≥ 1, default 5), `maxRounds` (integer ≥ 1, default 3), `timeBudgetMinutes` (positive finite number, default 30), and `subagentProvider` (non-empty string, default `spawn`). An invalid value fails plugin load with a validation error naming the field.
+### Configuration
+
+| Field | Default | Meaning |
+|---|---|---|
+| `maxPapers` | `5` | Maximum papers analyzed in one review; integer ≥ 1 |
+| `maxRounds` | `3` | Maximum rework rounds after review findings; integer ≥ 1 |
+| `timeBudgetMinutes` | `30` | Wall-clock budget for one review in minutes; positive finite number |
+| `subagentProvider` | `spawn` | Registered subagent provider used for role agents; non-empty string |
+
+An invalid value fails plugin load with a validation error naming the field. The generated [configuration catalog](../../../docs/config-catalog.md#deepseek-aidsh-arxiv-review) is the exhaustive source for every accepted field and its JSDoc.
 
 ### Using arxiv_search
 
@@ -126,9 +141,10 @@ Append-only; newly visible tool calls and results follow the reusable request pr
 
 <a id="known-limitations-and-deferred-work"></a>
 
-- **Experimental and abstract-only evidence** — the pipeline is experimental and extracts evidence from arXiv abstracts (`source: "abstract"`); full-text evidence extraction and full-text search are not implemented.
-- **Lead-enforced persistence and limits** — the plugin supplies the prompt, tools, schemas, and presets; the lead agent performs file persistence, rework routing, budget checks, and stop-condition reporting, so a non-conforming model can still omit files or misreport a stop condition.
+- **Experimental and abstract-level evidence** — the pipeline is experimental and extracts evidence from arXiv abstracts only (`evidence.source: "abstract"`), so evidence locations are abstract-level; full-text retrieval, section-level evidence locations, and full-text search are not implemented.
+- **No citation-based influence ranking** — the arXiv API carries no citation data, so candidate selection uses relevance and submission date rather than citation influence.
 - **Serial role analysis** — the lead analyzes papers one at a time and runs one role activation per call; parallel analysis and shared role conversations are not implemented.
+- **Lead-enforced persistence and limits** — the plugin supplies the prompt, tools, schemas, and presets; the lead agent performs file persistence, rework routing, budget checks, and stop-condition reporting, so a non-conforming model can still omit files or misreport a stop condition.
 
 <a id="dev-note"></a>
 ### Dev Note

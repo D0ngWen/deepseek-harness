@@ -30,14 +30,29 @@ kind: "package-bundle"
 dsh plugin --profile literature-review add ./packages/experimental/arxiv-review
 ```
 
-第一条命令会按模板（`@deepseek-ai/dsh-base` 与 `@deepseek-ai/dsh-headless`）初始化 `literature-review`，并因为本包声明了 `dsh.bundle.patch` 而把 `@deepseek-ai/dsh-arxiv-review` 加入 `dsh.profile.bundles`。也可以直接把插件作为 `cordis.yml` 配置行挂载：
+该命令会按模板（`@deepseek-ai/dsh-base` 与 `@deepseek-ai/dsh-headless`）初始化 `literature-review`，并因为本包声明了 `dsh.bundle.patch` 而把 `@deepseek-ai/dsh-arxiv-review` 加入 `dsh.profile.bundles`。用该 profile 运行一次综述任务：
+
+```sh
+dsh --profile literature-review "Review recent work on multi-agent orchestration"
+```
+
+该 profile 以 headless 方式运行，任务结束后退出；负责人在工作目录的 `literature-review/<topic>/` 下写入证据目录。也可以直接把插件作为 `cordis.yml` 配置行挂载：
 
 ```yaml
 - id: arxiv-review
   name: '@deepseek-ai/dsh-arxiv-review'
 ```
 
-插件接受四个校验字段：`maxPapers`（整数 ≥ 1，默认 5）、`maxRounds`（整数 ≥ 1，默认 3）、`timeBudgetMinutes`（正的有限数值，默认 30）与 `subagentProvider`（非空字符串，默认 `spawn`）。非法取值会使插件加载失败，并报错指明该字段。
+### 配置
+
+| 字段 | 默认值 | 含义 |
+|---|---|---|
+| `maxPapers` | `5` | 单次综述分析的最大论文数；整数 ≥ 1 |
+| `maxRounds` | `3` | 审校发现问题后的最大返工轮次；整数 ≥ 1 |
+| `timeBudgetMinutes` | `30` | 单次综述的挂钟时间预算（分钟）；正的有限数值 |
+| `subagentProvider` | `spawn` | 角色 agent 使用的已注册子代理提供方；非空字符串 |
+
+非法取值会使插件加载失败，并报错指明该字段。生成的[配置目录](../../../docs/config-catalog.zh.md#deepseek-aidsh-arxiv-review)是所有受支持字段及其 JSDoc 的完整真源。
 
 ### 使用 arxiv_search
 
@@ -126,9 +141,10 @@ dsh plugin --profile literature-review add ./packages/experimental/arxiv-review
 
 <a id="known-limitations-and-deferred-work"></a>
 
-- **实验性且仅基于摘要的证据** — 流水线仍为实验性，并从 arXiv 摘要提取证据（`source: "abstract"`）；全文证据提取与全文检索尚未实现。
-- **由负责人执行的落盘与限制** — 插件提供提示词、工具、schema 与预设；文件落盘、返工路由、预算检查与停止条件报告由负责人 agent 执行，因此不遵循提示词的模型仍可能漏写文件或误报停止条件。
+- **实验性且仅基于摘要的证据** — 流水线仍为实验性，仅从 arXiv 摘要提取证据（`evidence.source: "abstract"`），因此证据位置仅到摘要级；全文获取、章节级证据位置与全文检索尚未实现。
+- **无基于引用的影响力排序** — arXiv API 不提供引用数据，因此候选选择依据相关性与提交日期，而不是引用影响力。
 - **串行角色分析** — 负责人逐篇分析论文，每次调用运行一个角色激活；并行分析与共享角色对话尚未实现。
+- **由负责人执行的落盘与限制** — 插件提供提示词、工具、schema 与预设；文件落盘、返工路由、预算检查与停止条件报告由负责人 agent 执行，因此不遵循提示词的模型仍可能漏写文件或误报停止条件。
 
 <a id="dev-note"></a>
 ### 开发备注
