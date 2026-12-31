@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <id>http://arxiv.org/api/query?search_query=all:orchestration</id>
+  <updated>2024-01-25T00:00:00-05:00</updated>
+  <opensearch:totalResults xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/">4</opensearch:totalResults>
+  <entry>
+    <id>http://arxiv.org/abs/2401.12345v1</id>
+    <updated>2024-01-10T00:00:00Z</updated>
+    <published>2024-01-10T00:00:00Z</published>
+    <title>Orchestration v1</title>
+    <summary>Version one abstract.</summary>
+    <author>
+      <name>Old Author</name>
+    </author>
+    <category term="cs.MA" scheme="http://arxiv.org/schemas/atom"/>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2401.12345v2</id>
+    <updated>2024-01-20T00:00:00Z</updated>
+    <published>2024-01-10T00:00:00Z</published>
+    <title>Orchestration v2</title>
+    <summary>Version two abstract.</summary>
+    <author>
+      <name>New Author One</name>
+    </author>
+    <author>
+      <name>New Author Two</name>
+    </author>
+    <category term="cs.MA" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.AI" scheme="http://arxiv.org/schemas/atom"/>
+    <arxiv:doi xmlns:arxiv="http://arxiv.org/schemas/atom">10.5678/v2</arxiv:doi>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2401.99999v2</id>
+    <updated>2024-01-19T00:00:00Z</updated>
+    <published>2024-01-05T00:00:00Z</published>
+    <title>Second Paper v2</title>
+    <summary>Second paper newest abstract.</summary>
+    <author>
+      <name>Second Author</name>
+    </author>
+    <category term="cs.MA" scheme="http://arxiv.org/schemas/atom"/>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2401.99999v1</id>
+    <updated>2024-01-05T00:00:00Z</updated>
+    <published>2024-01-05T00:00:00Z</published>
+    <title>Second Paper v1</title>
+    <summary>Second paper old abstract.</summary>
+    <author>
+      <name>Second Author</name>
+    </author>
+    <category term="cs.MA" scheme="http://arxiv.org/schemas/atom"/>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2402.00001v1</id>
+    <updated>2024-02-01T00:00:00Z</updated>
+    <published>2024-02-01T00:00:00Z</published>
+    <title>Unrelated Paper</title>
+    <summary>Unrelated abstract.</summary>
+    <author>
+      <name>Other Author</name>
+    </author>
+    <category term="cs.MA" scheme="http://arxiv.org/schemas/atom"/>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2402.00002</id>
+    <updated>2024-02-02T00:00:00Z</updated>
+    <published>2024-02-02T00:00:00Z</published>
+    <title>Unversioned Paper</title>
+    <summary>Unversioned abstract.</summary>
+    <author>
+      <name>Versionless Author</name>
+    </author>
+    <category term="cs.MA" scheme="http://arxiv.org/schemas/atom"/>
+  </entry>
+</feed>

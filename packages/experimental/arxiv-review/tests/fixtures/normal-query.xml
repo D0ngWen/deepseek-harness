@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <link href="http://arxiv.org/api/query?search_query=all:%22multi-agent+orchestration%22+AND+cat:cs.MA&amp;start=0&amp;max_results=20" rel="self" type="application/atom+xml"/>
+  <title type="html">ArXiv Query: search_query=all:&quot;multi-agent orchestration&quot; AND cat:cs.MA&amp;id_list=&amp;start=0&amp;max_results=20</title>
+  <id>http://arxiv.org/api/query?search_query=all:%22multi-agent+orchestration%22+AND+cat:cs.MA</id>
+  <updated>2024-01-25T00:00:00-05:00</updated>
+  <opensearch:totalResults xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/">2</opensearch:totalResults>
+  <opensearch:startIndex xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/">0</opensearch:startIndex>
+  <opensearch:itemsPerPage xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/">20</opensearch:itemsPerPage>
+  <entry>
+    <id>http://arxiv.org/abs/2401.12345v2</id>
+    <updated>2024-01-23T12:00:00Z</updated>
+    <published>2024-01-22T17:53:59Z</published>
+    <title>Multi-Agent &amp; Orchestration:
+      A Survey</title>
+    <summary>We study multi-agent orchestration
+      across heterogeneous tools.</summary>
+    <author>
+      <name>Alice Zhang</name>
+    </author>
+    <author>
+      <name>Bob Li</name>
+    </author>
+    <arxiv:primary_category xmlns:arxiv="http://arxiv.org/schemas/atom" term="cs.MA" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.MA" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.AI" scheme="http://arxiv.org/schemas/atom"/>
+    <link href="http://arxiv.org/abs/2401.12345v2" rel="alternate" type="text/html"/>
+    <link title="pdf" href="http://arxiv.org/pdf/2401.12345v2" rel="related" type="application/pdf"/>
+    <arxiv:doi xmlns:arxiv="http://arxiv.org/schemas/atom">10.1234/example.1234</arxiv:doi>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2401.67890v1</id>
+    <updated>2024-01-24T09:30:00Z</updated>
+    <published>2024-01-24T09:30:00Z</published>
+    <title>Tool Routing for Cooperative Agents</title>
+    <summary>We present a routing policy for cooperative agents.</summary>
+    <author>
+      <name>Carol Wu</name>
+    </author>
+    <arxiv:primary_category xmlns:arxiv="http://arxiv.org/schemas/atom" term="cs.MA" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.MA" scheme="http://arxiv.org/schemas/atom"/>
+  </entry>
+</feed>

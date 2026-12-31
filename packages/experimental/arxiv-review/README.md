@@ -41,7 +41,7 @@ The plugin accepts three validated configuration fields: `maxPapers` (integer â‰
 <details>
 <summary>Implementation internals â€” click to expand</summary>
 
-[`src/index.ts`](src/index.ts) exports the function plugin `name`, empty `inject`, the `Config` schema for `maxPapers`, `maxRounds`, and `timeBudgetMinutes`, and no-op `apply`.
+[`src/index.ts`](src/index.ts) exports the function plugin `name`, empty `inject`, the `Config` schema for `maxPapers`, `maxRounds`, and `timeBudgetMinutes`, and no-op `apply`. The deterministic retrieval core in `src/query.ts`, `src/atom.ts`, `src/dedup.ts`, and `src/search.ts` builds arXiv API queries, parses Atom XML with `fast-xml-parser`, merges versioned arXiv IDs keeping the newest metadata, and enforces the requested result limit. Network, HTTP, parse, and query-argument failures throw typed `ArxivReviewError` codes; the plugin registers no model-facing tool yet.
 
 </details>
 
