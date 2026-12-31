@@ -2,11 +2,12 @@
 
 import type { Context } from '@deepseek-ai/cordis'
 import z from '@deepseek-ai/schemastery'
+import { createArxivSearchTool } from './tool.ts'
 
 /** Cordis plugin name. */
 export const name = 'arxiv-review'
 /** Services this plugin requires. */
-export const inject = []
+export const inject = ['tools']
 
 /** Plugin configuration: iteration limits and the time budget, validated at load. */
 export interface Config {
@@ -31,8 +32,10 @@ export const Config: z<Config> = z.object({
 })
 
 /**
- * Mount the plugin; the Loader validates the configuration against {@link Config} first.
- * @param _ctx - plugin context; unused.
- * @param _config - validated plugin configuration; unused.
+ * Mount the plugin and register the `arxiv_search` tool; the Loader validates the configuration against {@link Config} first.
+ * @param ctx - plugin context providing the tool registry.
+ * @param _config - validated plugin configuration.
  */
-export function apply(_ctx: Context, _config: Config): void {}
+export function apply(ctx: Context, _config: Config): void {
+  ctx.tools.register(createArxivSearchTool())
+}

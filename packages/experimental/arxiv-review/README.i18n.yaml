@@ -9,26 +9,50 @@
   en: 708a5a249e9c9cee
   zh: 3864ebdb2096240a
 /deepseek-ai-dsh-arxiv-review/summary:
-  en: c603c0f0d022ca16
-  zh: 89fcb47b6230e122
+  en: 29a5e5b6b7d4cbef
+  zh: 382d2858213a8364
 /deepseek-ai-dsh-arxiv-review/table-of-contents:
   en: 76368b6b1da79c80
   zh: 52384aee991ac542
 /deepseek-ai-dsh-arxiv-review/use-this-package:
-  en: 59cd336c71aa86bf
-  zh: f287ffc0003cf61a
+  en: bbb362504c2665c4
+  zh: 76616e582b0761ab
+/deepseek-ai-dsh-arxiv-review/use-this-package/using-arxiv-search:
+  en: 0e0297dadafa880a
+  zh: b6dcde6f47fb59fd
 /deepseek-ai-dsh-arxiv-review/understand-the-implementation:
-  en: f64e8b60f901897c
-  zh: 4865e171bc5797ca
+  en: 823d5e3f20974a23
+  zh: 166e855f74a4c83b
 /deepseek-ai-dsh-arxiv-review/model-experience:
-  en: 7283ece36c1c593b
-  zh: ce10b924fc92a909
-/deepseek-ai-dsh-arxiv-review/model-experience/kv-cache-effect:
-  en: b15e2cdeef0e28c5
-  zh: c7a8c3b0fba8215a
+  en: 215e7ba838619b7b
+  zh: a311da3843709f90
+/deepseek-ai-dsh-arxiv-review/model-experience/arxiv-search-tool:
+  en: 8b81aa8015e46f33
+  zh: 153898a7e02db918
+/deepseek-ai-dsh-arxiv-review/model-experience/arxiv-search-tool/what-the-model-sees:
+  en: d08e5283d14a5758
+  zh: b2e74116dbcfbeed
+/deepseek-ai-dsh-arxiv-review/model-experience/arxiv-search-tool/token-effect:
+  en: 1cb025efab3181e9
+  zh: c740bf11b6bc059f
+/deepseek-ai-dsh-arxiv-review/model-experience/arxiv-search-tool/kv-cache-effect:
+  en: 38e3a5ee73e869c2
+  zh: a8706edf1da303fc
+/deepseek-ai-dsh-arxiv-review/model-experience/search-result:
+  en: 359575da2aa5601e
+  zh: 3af83f3fbd825c6a
+/deepseek-ai-dsh-arxiv-review/model-experience/search-result/what-the-model-sees:
+  en: 9eb7a77efcefacc4
+  zh: a3725dec8244f814
+/deepseek-ai-dsh-arxiv-review/model-experience/search-result/token-effect:
+  en: aa51e7ed6c0cc66d
+  zh: 957df2c977594ded
+/deepseek-ai-dsh-arxiv-review/model-experience/search-result/kv-cache-effect:
+  en: ae7a5e9c2643948b
+  zh: 510f38307d83a70a
 /deepseek-ai-dsh-arxiv-review/known-limitations-and-deferred-work:
-  en: e0a461427ad06b48
-  zh: f56c7f15d66b0d20
+  en: e8d39bade19f58f2
+  zh: b3a04ce4aff3b560
 /deepseek-ai-dsh-arxiv-review/known-limitations-and-deferred-work/dev-note:
   en: e67f633dc6fe7773
   zh: e88aeb617ffb74ea
